@@ -13,6 +13,13 @@ import android.os.Handler
 import android.os.Looper
 import android.os.Process
 import android.os.SystemClock
+import android.util.Log
+import android.view.KeyEvent
+import android.view.KeyboardShortcutGroup
+import android.view.KeyboardShortcutInfo
+import android.view.Menu
+import android.view.inputmethod.InputMethodManager
+import androidx.activity.addCallback
 import androidx.activity.compose.setContent
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.foundation.BorderStroke
@@ -33,8 +40,9 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -57,7 +65,8 @@ import androidx.core.content.ContextCompat
 import androidx.core.graphics.drawable.toDrawable
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.core.view.WindowCompat
-import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.flowWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.window.layout.FoldingFeature
@@ -68,11 +77,11 @@ import dev.chrisbanes.haze.rememberHazeState
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.BufferOverflow
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.filter
@@ -83,81 +92,81 @@ import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
-import oolong.client.api.retrofit.exception.userMessage
 import oolong.client.arch.AppContent
-import oolong.client.arch.GlobalEvent
-import oolong.client.arch.emitGlobalEvent
-import oolong.client.arch.onGlobalEvent
-import oolong.client.components.ClipBoardForumLink
-import oolong.client.components.ClipBoardLink
-import oolong.client.components.ClipBoardLinkDetector
-import oolong.client.components.ClipBoardThreadLink
-import oolong.client.components.CrashLogs
-import oolong.client.components.CrashReports
-import oolong.client.components.UsageStats
-import oolong.client.repository.AccountRepository
-import oolong.client.services.AutoSign
-import oolong.client.services.NotifyJobService
-import oolong.client.ui.common.LocalNow
-import oolong.client.ui.common.navigation.PageMorphHost
-import oolong.client.ui.common.rememberMinuteClock
-import oolong.client.ui.common.theme.compose.ExtendedTheme
-import oolong.client.ui.common.theme.compose.SmoothCornerShape
-import oolong.client.ui.navigation.AppNavDisplay
-import oolong.client.ui.navigation.BackStackNavigator
-import oolong.client.ui.navigation.CrashLogsKey
-import oolong.client.ui.navigation.ForumKey
-import oolong.client.ui.navigation.Key
-import oolong.client.ui.navigation.Navigator
-import oolong.client.ui.navigation.Page
-import oolong.client.ui.navigation.StorageKey
-import oolong.client.ui.navigation.ThreadKey
-import oolong.client.ui.navigation.WebViewKey
-import oolong.client.ui.navigation.rememberAppBackStack
-import oolong.client.ui.navigation.toDeepLinkKey
-import oolong.client.ui.page.LocalNavigator
-import oolong.client.ui.page.landing.LandingHost
-import oolong.client.ui.page.landing.UsageStatsContentDialog
-import oolong.client.ui.page.settings.block.BlockShortcuts
-import oolong.client.ui.page.settings.block.BlockShortcutsHost
-import oolong.client.ui.page.settings.block.LocalBlockShortcuts
-import oolong.client.ui.page.settings.theme.TranslucentWallpaper
-import oolong.client.ui.page.settings.theme.redrawOutdatedWallpaper
-import oolong.client.ui.page.settings.theme.rememberWallpaperDim
-import oolong.client.ui.page.settings.theme.repairWallpaper
-import oolong.client.ui.utils.DevicePosture
-import oolong.client.ui.utils.isBookPosture
-import oolong.client.ui.utils.isSeparating
-import oolong.client.ui.widgets.compose.AlertDialog
-import oolong.client.ui.widgets.compose.AppDialogHost
-import oolong.client.ui.widgets.compose.Avatar
-import oolong.client.ui.widgets.compose.AvatarIcon
-import oolong.client.ui.widgets.compose.CopySheetHost
-import oolong.client.ui.widgets.compose.CopySheets
-import oolong.client.ui.widgets.compose.Dialog
-import oolong.client.ui.widgets.compose.DialogNegativeButton
-import oolong.client.ui.widgets.compose.DialogPositiveButton
-import oolong.client.ui.widgets.compose.LocalCopySheets
-import oolong.client.ui.widgets.compose.LocalWallpaperGlass
-import oolong.client.ui.widgets.compose.Sizes
-import oolong.client.ui.widgets.compose.rememberDialogState
-import oolong.client.ui.widgets.compose.wallpaperGlassSource
-import oolong.client.utils.ClientUtils
-import oolong.client.utils.JobServiceUtil
-import oolong.client.utils.PermissionUtils
-import oolong.client.utils.PickMediasRequest
-import oolong.client.utils.QuickPreviewUtil
-import oolong.client.utils.ThemeUtil
-import oolong.client.utils.TiebaUtil
-import oolong.client.utils.appPreferences
-import oolong.client.utils.compose.LaunchActivityForResult
-import oolong.client.utils.compose.LaunchActivityRequest
-import oolong.client.utils.isIgnoringBatteryOptimizations
-import oolong.client.utils.newIntentFilter
-import oolong.client.utils.registerPickMediasLauncher
-import oolong.client.utils.requestIgnoreBatteryOptimizations
-import oolong.client.utils.requestPermission
-import oolong.client.utils.toTiebaKey
+import oolong.client.background.notify.JobServiceUtil
+import oolong.client.background.notify.NotifyJobService
+import oolong.client.background.sign.AutoSign
+import oolong.client.data.account.AccountRepository
+import oolong.client.data.error.userMessage
+import oolong.client.data.identity.ClientUtils
+import oolong.client.data.legacy.LegacyImport
+import oolong.client.data.link.ClipBoardForumLink
+import oolong.client.data.link.ClipBoardLink
+import oolong.client.data.link.ClipBoardLinkDetector
+import oolong.client.data.link.ClipBoardThreadLink
+import oolong.client.data.link.QuickPreviewUtil
+import oolong.client.data.link.toTiebaKey
+import oolong.client.data.settings.SettingKeys
+import oolong.client.data.settings.Settings
+import oolong.client.data.settings.settingAsState
+import oolong.client.diagnostics.CrashLogs
+import oolong.client.diagnostics.CrashReports
+import oolong.client.diagnostics.UsageStats
+import oolong.client.navigation.AppNavDisplay
+import oolong.client.navigation.BackStackNavigator
+import oolong.client.navigation.CrashLogsKey
+import oolong.client.navigation.ForumKey
+import oolong.client.navigation.Key
+import oolong.client.navigation.LocalNavigator
+import oolong.client.navigation.Navigator
+import oolong.client.navigation.NewWindow
+import oolong.client.navigation.Page
+import oolong.client.navigation.SearchKey
+import oolong.client.navigation.StorageKey
+import oolong.client.navigation.ThreadKey
+import oolong.client.navigation.WebViewKey
+import oolong.client.navigation.rememberAppBackStack
+import oolong.client.navigation.toDeepLinkKey
+import oolong.client.navigation.transition.PageMorphHost
+import oolong.client.ui.components.CopySheetHost
+import oolong.client.ui.components.CopySheets
+import oolong.client.ui.components.LocalCopySheets
+import oolong.client.ui.components.LocalNow
+import oolong.client.ui.components.rememberMinuteClock
+import oolong.client.ui.designsystem.AlertDialog
+import oolong.client.ui.designsystem.AppDialogHost
+import oolong.client.ui.designsystem.Avatar
+import oolong.client.ui.designsystem.AvatarIcon
+import oolong.client.ui.designsystem.Dialog
+import oolong.client.ui.designsystem.DialogNegativeButton
+import oolong.client.ui.designsystem.DialogPositiveButton
+import oolong.client.ui.designsystem.LocalPageShortcuts
+import oolong.client.ui.designsystem.LocalWallpaperGlass
+import oolong.client.ui.designsystem.PageShortcuts
+import oolong.client.ui.designsystem.Sizes
+import oolong.client.ui.designsystem.adaptive.DevicePosture
+import oolong.client.ui.designsystem.adaptive.isBookPosture
+import oolong.client.ui.designsystem.adaptive.isSeparating
+import oolong.client.ui.designsystem.rememberDialogState
+import oolong.client.ui.designsystem.theme.ExtendedTheme
+import oolong.client.ui.designsystem.theme.ThemeUtil
+import oolong.client.ui.designsystem.wallpaperGlassSource
+import oolong.client.ui.landing.LandingHost
+import oolong.client.ui.landing.UsageStatsContentDialog
+import oolong.client.ui.settings.block.BlockShortcuts
+import oolong.client.ui.settings.block.BlockShortcutsHost
+import oolong.client.ui.settings.block.LocalBlockShortcuts
+import oolong.client.ui.settings.theme.TranslucentWallpaper
+import oolong.client.ui.settings.theme.redrawOutdatedWallpaper
+import oolong.client.ui.settings.theme.rememberWallpaperDim
+import oolong.client.ui.settings.theme.repairWallpaper
+import oolong.client.util.PermissionUtils
+import oolong.client.util.isIgnoringBatteryOptimizations
+import oolong.client.util.newIntentFilter
+import oolong.client.util.requestIgnoreBatteryOptimizations
+import oolong.client.util.requestPermission
+import oolong.client.util.toastShort
+import oolong.core.designsystem.theme.SmoothCornerShape
 import java.io.File
 import java.util.Locale
 import javax.inject.Inject
@@ -174,7 +183,7 @@ private val EXTERNAL_LINK_SCHEMES = setOf("http", "https", "tbfrs", "tbpb", "com
 internal const val SPLASH_ICON_MILLIS = 400L
 
 @AndroidEntryPoint
-class MainActivity : AppCompatActivity() {
+open class MainActivity : AppCompatActivity() {
     @Inject
     lateinit var accountRepository: AccountRepository
 
@@ -186,17 +195,6 @@ class MainActivity : AppCompatActivity() {
 
     private val notificationCountFlow: MutableSharedFlow<Int> =
         MutableSharedFlow(replay = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
-
-    private val pickMediasLauncher =
-        registerPickMediasLauncher {
-            lifecycleScope.emitGlobalEvent(GlobalEvent.SelectedImages(it.id, it.uris))
-        }
-
-    private val mLaunchActivityForResultLauncher = registerForActivityResult(
-        LaunchActivityForResult()
-    ) {
-        lifecycleScope.emitGlobalEvent(GlobalEvent.ActivityResult(it.requesterId, it.resultCode, it.intent))
-    }
 
     private val devicePostureFlow: StateFlow<DevicePosture> by lazy {
         WindowInfoTracker.getOrCreate(this)
@@ -228,6 +226,9 @@ class MainActivity : AppCompatActivity() {
 
     /** A page linked to before the pages are shown, which then start with it over the first. */
     private var linkedKey: Key? = null
+
+    /** Whether this window was opened on one page beside the app's own ([NewWindow]). */
+    protected open val alone: Boolean get() = false
 
     private fun navigate(key: Key) {
         navigator?.navigate(key) ?: run { linkedKey = key }
@@ -288,6 +289,9 @@ class MainActivity : AppCompatActivity() {
 
     override fun onStart() {
         super.onStart()
+        // The app's own window looks after the clipboard, messages and permissions; a window
+        // opened on one page beside it would only do the same again
+        if (alone) return
         ClipBoardLinkDetector.onStart()
         runCatching {
             ContextCompat.registerReceiver(
@@ -321,7 +325,11 @@ class MainActivity : AppCompatActivity() {
         // which before Android 13 only reaches the activity's configuration
         resources.configuration.locales[0]?.let { Locale.setDefault(it) }
         WindowCompat.setDecorFitsSystemWindows(window, false)
-        setContent { AppContent(this, accountRepository) { Content() } }
+        setContent {
+            AppContent(this, accountRepository) {
+                CompositionLocalProvider(LocalPageShortcuts provides pageShortcuts) { Content() }
+            }
+        }
         // The condition is only checked when a frame is drawn
         window.decorView.postDelayed(
             { window.decorView.invalidate() },
@@ -332,15 +340,13 @@ class MainActivity : AppCompatActivity() {
         lifecycleScope.launch {
             ClientUtils.setActiveTimestamp()
         }
-        // Once per activity: called from Content, these would add a listener on every recomposition
-        lifecycleScope.onGlobalEvent<GlobalEvent.StartSelectImages> {
-            pickMediasLauncher.launch(PickMediasRequest(it.id, it.maxCount))
-        }
-        lifecycleScope.onGlobalEvent<GlobalEvent.StartActivityForResult> {
-            mLaunchActivityForResultLauncher.launch(LaunchActivityRequest(it.requesterId, it.intent))
-        }
         // A recreated activity restores its pages, the linked one among them
         if (savedInstanceState == null) intent?.let { checkIntent(it) }
+        // A window opened on one page closes as that page is left, rather than staying behind
+        if (alone) {
+            onBackPressedDispatcher.addCallback(this) { finishAndRemoveTask() }
+            return
+        }
         fetchAccount()
         initAutoSign()
         // Notifications are about the account's messages, so they are asked for once one logs in
@@ -351,10 +357,69 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    /** Where a keyboard's page shortcuts go, among the lists and refreshable areas on screen. */
+    private val pageShortcuts = PageShortcuts()
+
+    /**
+     * A keyboard's shortcuts for the whole app (design-system.md §10): Esc goes back, Ctrl+K or /
+     * searches, Ctrl+R or F5 refreshes, J and K move through items, Space and Shift+Space page.
+     * The keys that are also letters only count while nothing takes typing.
+     */
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        if (event.action == KeyEvent.ACTION_DOWN && handleShortcut(event)) return true
+        return super.dispatchKeyEvent(event)
+    }
+
+    private fun handleShortcut(event: KeyEvent): Boolean {
+        val ctrl = event.isCtrlPressed
+        val plain = !ctrl && !event.isAltPressed && !event.isMetaPressed
+        val typing = getSystemService(InputMethodManager::class.java)?.isAcceptingText == true
+        return when {
+            event.keyCode == KeyEvent.KEYCODE_ESCAPE && plain -> {
+                onBackPressedDispatcher.onBackPressed()
+                true
+            }
+
+            ctrl && event.keyCode == KeyEvent.KEYCODE_K || plain && !typing && event.keyCode == KeyEvent.KEYCODE_SLASH -> {
+                navigate(SearchKey())
+                true
+            }
+
+            ctrl && event.keyCode == KeyEvent.KEYCODE_R || event.keyCode == KeyEvent.KEYCODE_F5 -> pageShortcuts.refresh()
+            typing -> false
+            plain && event.keyCode == KeyEvent.KEYCODE_J -> pageShortcuts.moveItem(1)
+            plain && event.keyCode == KeyEvent.KEYCODE_K -> pageShortcuts.moveItem(-1)
+            event.keyCode == KeyEvent.KEYCODE_SPACE && !ctrl -> pageShortcuts.page(down = !event.isShiftPressed)
+            event.keyCode == KeyEvent.KEYCODE_PAGE_DOWN -> pageShortcuts.page(down = true)
+            event.keyCode == KeyEvent.KEYCODE_PAGE_UP -> pageShortcuts.page(down = false)
+            else -> false
+        }
+    }
+
+    /** The shortcuts, for the system's list of them (Meta+/). */
+    override fun onProvideKeyboardShortcuts(data: MutableList<KeyboardShortcutGroup>, menu: Menu?, deviceId: Int) {
+        super.onProvideKeyboardShortcuts(data, menu, deviceId)
+        fun item(label: Int, key: Int, modifiers: Int = 0) = KeyboardShortcutInfo(getString(label), key, modifiers)
+        data += KeyboardShortcutGroup(
+            getString(R.string.app_name),
+            listOf(
+                item(R.string.shortcut_back, KeyEvent.KEYCODE_ESCAPE),
+                item(R.string.shortcut_search, KeyEvent.KEYCODE_K, KeyEvent.META_CTRL_ON),
+                item(R.string.shortcut_search, KeyEvent.KEYCODE_SLASH),
+                item(R.string.shortcut_refresh, KeyEvent.KEYCODE_R, KeyEvent.META_CTRL_ON),
+                item(R.string.shortcut_next_item, KeyEvent.KEYCODE_J),
+                item(R.string.shortcut_previous_item, KeyEvent.KEYCODE_K),
+                item(R.string.shortcut_page_down, KeyEvent.KEYCODE_SPACE),
+                item(R.string.shortcut_page_up, KeyEvent.KEYCODE_SPACE, KeyEvent.META_SHIFT_ON),
+                item(R.string.shortcut_send_reply, KeyEvent.KEYCODE_ENTER, KeyEvent.META_CTRL_ON),
+            ),
+        )
+    }
+
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
         // Only a focused window is given the clipboard
-        if (hasFocus) ClipBoardLinkDetector.check(this)
+        if (hasFocus && !alone) ClipBoardLinkDetector.check(this)
     }
 
     private fun openClipBoardLink(link: ClipBoardLink) {
@@ -469,13 +534,13 @@ class MainActivity : AppCompatActivity() {
                 DialogNegativeButton(
                     text = stringResource(id = R.string.button_dont_remind_again),
                     onClick = {
-                        appPreferences.ignoreBatteryOptimizationsDialog = true
+                        Settings.of(this@MainActivity)[SettingKeys.IgnoreBatteryOptimizationsDialog] = true
                     }
                 )
             },
         )
         LaunchedEffect(Unit) {
-            if (appPreferences.autoSign && !isIgnoringBatteryOptimizations() && !appPreferences.ignoreBatteryOptimizationsDialog) {
+            if (Settings.of(this@MainActivity)[SettingKeys.AutoSign] && !isIgnoringBatteryOptimizations() && !Settings.of(this@MainActivity)[SettingKeys.IgnoreBatteryOptimizationsDialog]) {
                 okSignAlertDialogState.show()
             }
         }
@@ -484,11 +549,14 @@ class MainActivity : AppCompatActivity() {
         val crashDialogState = rememberDialogState()
         var crash by remember { mutableStateOf<CrashLogs.Entry?>(null) }
         var askToSend by remember { mutableStateOf(false) }
+        // The data imported from the old app kept the app from opening, and what was there before is back
+        var importRestored by remember { mutableStateOf(false) }
         AlertDialog(
             dialogState = crashDialogState,
-            title = { Text(text = stringResource(id = R.string.title_dialog_crashed)) },
+            title = { Text(text = stringResource(id = if (importRestored) R.string.title_dialog_import_restored else R.string.title_dialog_crashed)) },
             content = {
-                Text(text = stringResource(id = if (askToSend) R.string.message_dialog_crashed_send else R.string.message_dialog_crashed))
+                val crashed = stringResource(id = if (askToSend) R.string.message_dialog_crashed_send else R.string.message_dialog_crashed)
+                Text(text = if (importRestored) stringResource(id = R.string.message_dialog_import_restored) + "\n\n" + crashed else crashed)
             },
             buttons = {
                 if (askToSend) {
@@ -534,7 +602,7 @@ class MainActivity : AppCompatActivity() {
                 DialogPositiveButton(
                     text = stringResource(id = R.string.button_send_usage_stats),
                     onClick = {
-                        appPreferences.usageStats = true
+                        Settings.of(this@MainActivity)[SettingKeys.UsageStats] = true
                         UsageStats.sendSoon(this@MainActivity)
                     },
                 )
@@ -551,16 +619,24 @@ class MainActivity : AppCompatActivity() {
                 CrashLogs.collectExits(this@MainActivity)
                 CrashLogs.takeUnnoticed(this@MainActivity)
             }
+            importRestored = withContext(Dispatchers.IO) { LegacyImport.consumeRestored(this@MainActivity) }
+            if (entry == null && importRestored) {
+                crashDialogState.show()
+                return@LaunchedEffect
+            }
             if (entry == null) {
-                if (appPreferences.landingShown && !appPreferences.usageStatsAsked) {
-                    appPreferences.usageStatsAsked = true
+                if (Settings.of(this@MainActivity)[SettingKeys.LandingShown] && !Settings.of(this@MainActivity)[SettingKeys.UsageStatsAsked]) {
+                    Settings.of(this@MainActivity)[SettingKeys.UsageStatsAsked] = true
                     usageStatsDialogState.show()
                 }
                 return@LaunchedEffect
             }
             val sendable = withContext(Dispatchers.IO) { CrashReports.canSend(this@MainActivity, entry) }
             when (if (sendable) CrashReports.mode(this@MainActivity) else CrashReports.Mode.Never) {
-                CrashReports.Mode.Always -> withContext(Dispatchers.IO) { CrashReports.send(this@MainActivity, entry) }
+                CrashReports.Mode.Always -> {
+                    withContext(Dispatchers.IO) { CrashReports.send(this@MainActivity, entry) }
+                    if (importRestored) crashDialogState.show()
+                }
                 CrashReports.Mode.Ask -> {
                     crash = entry
                     askToSend = true
@@ -571,7 +647,7 @@ class MainActivity : AppCompatActivity() {
         }
         TiebaLiteLocalProvider {
             TranslucentThemeBackground {
-                val backStack = rememberAppBackStack(linked = linkedKey)
+                val backStack = rememberAppBackStack(linked = linkedKey, alone = alone)
                 LaunchedEffect(backStack) {
                     snapshotFlow { (backStack.lastOrNull() as? Page)?.key }.collect { key ->
                         // By its serial name, which shrinking leaves as written
@@ -623,32 +699,46 @@ class MainActivity : AppCompatActivity() {
             // Drawn once under every page and captured for their chrome to blur
             val wallpaperGlass = rememberHazeState()
             if (translucent) {
-                val backgroundPath by rememberPreferenceAsMutableState(
-                    key = stringPreferencesKey("translucent_theme_background_path"),
-                    defaultValue = ""
-                )
-                val backgroundFile by remember { derivedStateOf { File(backgroundPath) } }
+                val backgroundPath = settingAsState(SettingKeys.TranslucentThemeBackgroundPath).value.orEmpty()
+                val backgroundFile = remember(backgroundPath) { File(backgroundPath) }
                 // A wallpaper from before dark text stopped fading it to white is drawn again
                 val context = LocalContext.current
                 LaunchedEffect(Unit) { context.redrawOutdatedWallpaper() }
                 // Darker at night, under the glass too
                 val nightOverlay = if (ThemeUtil.isDark()) TranslucentWallpaper.nightOverlay(rememberWallpaperDim()) else 0f
                 Box(modifier = Modifier.fillMaxSize().wallpaperGlassSource(wallpaperGlass)) {
-                    // A drawn wallpaper that can't be shown, its file gone, is drawn again once
+                    // A wallpaper that failed to load, as it can coming back from being frozen or
+                    // killed short of memory, is loaded again a moment later, and whenever the app
+                    // comes back; one that still can't be read, its file gone, is drawn again once
                     val scope = rememberCoroutineScope()
                     var repaired by remember { mutableStateOf<String?>(null) }
-                    AsyncImage(
-                        model = backgroundFile,
-                        contentDescription = null,
-                        modifier = Modifier.fillMaxSize(),
-                        contentScale = ContentScale.Crop,
-                        onError = {
-                            if (repaired != backgroundPath) {
-                                repaired = backgroundPath
-                                scope.launch { context.repairWallpaper(backgroundPath) }
-                            }
-                        },
-                    )
+                    var attempt by remember(backgroundPath) { mutableIntStateOf(0) }
+                    var failed by remember(backgroundPath) { mutableStateOf(false) }
+                    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { if (failed) attempt++ }
+                    key(backgroundPath, attempt) {
+                        AsyncImage(
+                            model = backgroundFile,
+                            contentDescription = null,
+                            modifier = Modifier.fillMaxSize(),
+                            contentScale = ContentScale.Crop,
+                            onSuccess = { failed = false },
+                            onError = { error ->
+                                if (backgroundPath.isEmpty()) return@AsyncImage
+                                Log.w("Wallpaper", "Wallpaper failed to load, attempt $attempt", error.result.throwable)
+                                failed = true
+                                if (attempt < WallpaperRetries) {
+                                    val next = attempt + 1
+                                    scope.launch {
+                                        delay(WallpaperRetryMillis)
+                                        if (attempt < next) attempt = next
+                                    }
+                                } else if (repaired != backgroundPath) {
+                                    repaired = backgroundPath
+                                    scope.launch { context.repairWallpaper(backgroundPath) }
+                                }
+                            },
+                        )
+                    }
                     if (nightOverlay > 0f) {
                         Box(modifier = Modifier.fillMaxSize().background(Color.Black.copy(alpha = nightOverlay)))
                     }
@@ -683,4 +773,18 @@ class MainActivity : AppCompatActivity() {
             }
         }
     }
+}
+
+/** How often, and how long apart, a wallpaper that failed to load is loaded again before it is drawn again. */
+private const val WallpaperRetries = 2
+private const val WallpaperRetryMillis = 800L
+
+/**
+ * The app's window opened on one page beside its own ([NewWindow]): the main activity's content,
+ * holding that page alone and closing as it is left. An activity of its own, launched afresh each
+ * time: the main activity is reused when it is on top, so in split screen it would take the page
+ * in itself rather than open a second window.
+ */
+class PageWindowActivity : MainActivity() {
+    override val alone: Boolean get() = true
 }

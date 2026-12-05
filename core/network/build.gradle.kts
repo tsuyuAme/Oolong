@@ -12,16 +12,17 @@ ktlint {
 }
 
 wire {
-    kotlin {
-        android = true
-    }
+    // Messages are plain Kotlin classes: none is passed in a Bundle, so none need be Parcelable
+    kotlin {}
 }
 
 android {
     namespace = "oolong.core.network"
-    compileSdk = 37
+    compileSdk {
+        version = release(37) { minorApiLevel = 1 }
+    }
     defaultConfig {
-        minSdk = 24
+        minSdk = 26
     }
     compileOptions {
         targetCompatibility = JavaVersion.VERSION_11

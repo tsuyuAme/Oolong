@@ -2,11 +2,11 @@ syntax = "proto3";
 
 package tieba.getLevelInfo;
 
-option java_package = "oolong.client.api.models.protos.getLevelInfo";
+option java_package = "oolong.core.network.protos.getLevelInfo";
 
 import "CommonRequest.proto";
 
 message GetLevelInfoRequestData {
-  uint64 forum_id = 1;
   CommonRequest common = 2;
+  optional uint64 forum_id = 1;
 }

@@ -5,9 +5,11 @@ import android.widget.Toast
 import androidx.annotation.StringRes
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import oolong.client.api.retrofit.exception.getErrorMessage
-import oolong.client.api.retrofit.exception.userMessage
+import oolong.client.data.error.userMessage
+import oolong.client.diagnostics.ErrorRecords
+import oolong.client.ui.designsystem.AppToast
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -16,7 +18,7 @@ interface MessageController {
     fun show(@StringRes message: Int, vararg args: Any)
 
     /** Shows [message] with the error's own message as its argument. */
-    fun showError(@StringRes message: Int, error: Throwable) = show(message, error.getErrorMessage())
+    fun showError(@StringRes message: Int, error: Throwable) = show(message, error.message.orEmpty())
 }
 
 @Singleton
@@ -26,9 +28,15 @@ class ToastMessageController @Inject constructor(
 ) : MessageController {
     override fun show(message: Int, vararg args: Any) {
         scope.launch {
-            Toast.makeText(context, context.getString(message, *args), Toast.LENGTH_SHORT).show()
+            val text = context.getString(message, *args)
+            // Over the app when it is in front; the system's toast only when it is not
+            if (!AppToast.post(text)) Toast.makeText(context, text, Toast.LENGTH_SHORT).show()
         }
     }
 
-    override fun showError(message: Int, error: Throwable) = show(message, error.userMessage(context))
+    override fun showError(message: Int, error: Throwable) {
+        show(message, error.userMessage(context))
+        // An error the app can't explain is kept, to be found under 错误记录
+        scope.launch(Dispatchers.IO) { runCatching { ErrorRecords.record(context, error) } }
+    }
 }

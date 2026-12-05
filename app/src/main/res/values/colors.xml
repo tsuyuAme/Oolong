@@ -52,4 +52,9 @@
 
 
     <color name="colorSplashBg">#ffffff</color>
+    <!-- A widget's surface, as WidgetColors.surface -->
+    <!-- A widget's accent and the tint behind accent text, as WidgetColors.accent and accentContainer -->
+    <color name="appwidget_accent">#FF3E6FC0</color>
+    <color name="appwidget_accent_container">#1F3E6FC0</color>
+    <color name="appwidget_surface">#FFFFFFFF</color>
 </resources>

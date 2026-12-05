@@ -31,6 +31,7 @@
     <uses-permission android:name="android.permission.ENFORCE_UPDATE_OWNERSHIP" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
     <uses-permission android:name="com.android.launcher.permission.INSTALL_SHORTCUT" />
     <uses-permission android:name="com.android.launcher.permission.UNINSTALL_SHORTCUT" />
     <uses-permission android:name="com.android.launcher.permission.READ_SETTINGS" />
@@ -72,23 +73,144 @@
         android:usesCleartextTraffic="true"
         tools:ignore="UnusedAttribute">
         <service
-            android:name=".services.OKSignService"
+            android:name=".background.sign.OKSignService"
             android:exported="true"
             android:enabled="true"
             android:foregroundServiceType="specialUse"
-            android:permission="android.permission.BIND_JOB_SERVICE"
-            android:process=":oksign">
+            android:permission="android.permission.BIND_JOB_SERVICE">
             <property
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
                 android:value="oksign" />
         </service>
 
         <activity
-            android:name=".ui.page.picker.ImagePickerActivity"
+            android:name=".ui.picker.ImagePickerActivity"
             android:configChanges="screenSize|screenLayout|orientation|smallestScreenSize|keyboardHidden" />
 
+        <service
+            android:name=".assistant.TiebaAppFunctionService"
+            android:exported="true"
+            android:permission="android.permission.BIND_APP_FUNCTION_SERVICE"
+            tools:targetApi="36">
+            <property
+                android:name="android.app.appfunctions.schema"
+                android:value="app_functions_schema.xsd" />
+            <property
+                android:name="android.app.appfunctions.v2"
+                android:value="tieba_app_functions.xml" />
+            <intent-filter>
+                <action android:name="android.app.appfunctions.AppFunctionService" />
+            </intent-filter>
+        </service>
+        <property
+            android:name="android.app.appfunctions.app_metadata"
+            android:resource="@xml/app_metadata" />
+
+        <!-- The app's window opened on one page beside its own (NewWindow) -->
+        <activity
+            android:name=".PageWindowActivity"
+            android:configChanges="screenSize|screenLayout|orientation|smallestScreenSize|keyboard|navigation|keyboardHidden"
+            android:exported="false"
+            android:resizeableActivity="true"
+            android:theme="@style/Theme.Splash"
+            android:windowSoftInputMode="adjustResize">
+            <property
+                android:name="android.window.PROPERTY_SUPPORTS_MULTI_INSTANCE_SYSTEM_UI"
+                android:value="true" />
+        </activity>
+
+        <!-- Pictures dragged out of the app, only for the app each drag grants one to -->
+        <provider
+            android:name=".media.PictureDragProvider"
+            android:authorities="${applicationId}.pictures"
+            android:exported="false"
+            android:grantUriPermissions="true" />
+
+        <activity
+            android:name=".ui.appwidget.WidgetSetupActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:taskAffinity="">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
+
+        <!-- Keeps the setup of a forum widget placed from inside the app -->
         <receiver
-            android:name=".receivers.BootCompleteSignReceiver"
+            android:name=".ui.appwidget.WidgetPinnedReceiver"
+            android:exported="false" />
+
+        <receiver
+            android:name=".ui.appwidget.WidgetRefreshReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+
+        <receiver
+            android:name=".ui.appwidget.HotTopicsWidgetReceiver"
+            android:exported="false"
+            android:label="@string/hot_section_topics">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/appwidget_topics" />
+        </receiver>
+
+        <receiver
+            android:name=".ui.appwidget.ThreadRankingWidgetReceiver"
+            android:exported="false"
+            android:label="@string/hot_section_threads">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/appwidget_ranking" />
+        </receiver>
+
+        <receiver
+            android:name=".ui.appwidget.ForumHotWidgetReceiver"
+            android:exported="false"
+            android:label="@string/appwidget_forum_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/appwidget_forum" />
+        </receiver>
+
+        <receiver
+            android:name=".ui.appwidget.TopicsAndForumsWidgetReceiver"
+            android:exported="false"
+            android:label="@string/appwidget_mix_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/appwidget_mix" />
+        </receiver>
+
+        <receiver
+            android:name=".ui.appwidget.ForumsWidgetReceiver"
+            android:exported="false"
+            android:label="@string/appwidget_forums_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/appwidget_forums" />
+        </receiver>
+
+        <receiver
+            android:name=".background.sign.BootCompleteSignReceiver"
             android:enabled="true"
             android:exported="false">
             <intent-filter>
@@ -134,6 +256,11 @@
             android:supportsPictureInPicture="true"
             android:theme="@style/Theme.Splash"
             android:windowSoftInputMode="adjustResize">
+            <!-- Two windows of the app may sit side by side; without this the system folds a
+                 second one back into the first -->
+            <property
+                android:name="android.window.PROPERTY_SUPPORTS_MULTI_INSTANCE_SYSTEM_UI"
+                android:value="true" />
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
 
@@ -387,7 +514,7 @@
         </activity-alias>
 
         <activity
-            android:name=".activities.OKSignActivity"
+            android:name=".background.sign.OKSignActivity"
             android:excludeFromRecents="true"
             android:exported="true">
             <intent-filter>
@@ -407,27 +534,27 @@
         </service>
 
         <service
-            android:name=".services.NotifyJobService"
+            android:name=".background.notify.NotifyJobService"
             android:exported="true"
             android:permission="android.permission.BIND_JOB_SERVICE" />
 
 
         <receiver
-            android:name=".receivers.AutoSignAlarm"
+            android:name=".background.sign.AutoSignAlarm"
             android:exported="false" />
 
         <service
-            android:name=".services.AutoSignCheckJob"
+            android:name=".background.sign.AutoSignCheckJob"
             android:exported="false"
             android:permission="android.permission.BIND_JOB_SERVICE" />
 
         <!-- How an update's install session went -->
         <receiver
-            android:name=".repository.UpdateInstallReceiver"
+            android:name=".data.update.UpdateInstallReceiver"
             android:exported="false" />
         <!-- Says the app updated itself, as the update closes it -->
         <receiver
-            android:name=".repository.UpdatedReceiver"
+            android:name=".data.update.UpdatedReceiver"
             android:exported="false">
             <intent-filter>
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
@@ -453,5 +580,10 @@
                 android:name="autoStoreLocales"
                 android:value="true" />
         </service>
+        <!-- Saving threads to read offline runs in front, with its progress shown -->
+        <service
+            android:name="androidx.work.impl.foreground.SystemForegroundService"
+            android:foregroundServiceType="dataSync"
+            tools:node="merge" />
     </application>
 </manifest>

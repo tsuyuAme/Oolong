@@ -56,9 +56,40 @@
     <string name="tip_jump_page">当前 %1$d/%2$d 页</string>
     <string name="title_default">Oolong</string>
     <string name="title_my_collect">我的收藏</string>
+    <string name="title_my_likes">我的点赞</string>
+    <string name="title_offline_threads">离线帖子</string>
+    <string name="offline_empty">没有离线帖子</string>
+    <string name="offline_save">离线保存</string>
+    <string name="offline_saving">正在离线保存</string>
+    <string name="offline_saved">已离线保存</string>
+    <string name="offline_save_all">保存全部楼层</string>
+    <string name="offline_save_author">只保存楼主的楼层</string>
+    <string name="offline_update">更新离线版本</string>
+    <string name="offline_delete">删除离线版本</string>
+    <string name="offline_unavailable">离线浏览时不可用</string>
+    <string name="offline_channel">离线保存</string>
+    <string name="offline_state_saving_pages">正在保存第 %1$d/%2$d 页</string>
+    <string name="offline_state_failed">保存未完成</string>
+    <string name="offline_state_gone">原帖已删除</string>
+    <string name="offline_state_missing">%1$d 张图片未保存</string>
+    <plurals name="offline_floors">
+        <item quantity="other">%1$d 层</item>
+    </plurals>
+    <string name="likes_tab_threads">帖子</string>
+    <string name="likes_tab_replies">回复</string>
+    <string name="likes_reply_meta">%1$s · %2$s</string>
     <string name="title_at_me">提到我的</string>
     <string name="text_message_list_item_reply_my_thread">回复我的主题：%1$s</string>
     <string name="title_reply_me">回复我的</string>
+    <!-- The tabs of Messages -->
+    <string name="messages_tab_replies">回复</string>
+    <string name="messages_tab_mentions">提到</string>
+    <string name="messages_tab_likes">赞</string>
+    <plurals name="text_likes_me">
+        <item quantity="other">等 %1$d 人赞了你 · %2$s</item>
+    </plurals>
+    <string name="text_liked_one">赞了你 · %1$s</string>
+    <string name="text_liked_deleted">内容已被删除</string>
     <string name="title_send_to_desktop">发送到桌面</string>
     <string name="toast_send_to_desktop_success">已尝试发送快捷方式</string>
     <string name="toast_send_to_desktop_failed">无法创建快捷方式：%1$s</string>
@@ -221,6 +252,7 @@
     <string name="hint_reply">回复 %1$s</string>
     <string name="tip_thread_store_update">更新到 %1$s 楼</string>
     <string name="title_switch_list_single">切换至单列</string>
+    <string name="title_switch_list_grid">切换至双列</string>
     <string name="text_load_failed">无法加载</string>
     <string name="title_search_forum">搜吧</string>
     <string name="title_search_thread">搜帖</string>
@@ -241,6 +273,7 @@
     </plurals>
     <string name="title_oksign_finish">签到完成</string>
     <string name="sign_done_chip">已完成</string>
+    <string name="sign_progress">%1$d/%2$d</string>
     <string name="title_oksign_fail">无法签到</string>
     <string name="text_login_first">登录后才能签到</string>
     <string name="title_history_today">今天</string>
@@ -376,6 +409,8 @@
     <string name="usage_webview_location_permission">用于向当前网页提供你的位置信息。</string>
     <string name="relative_date_today">今天 %1$s</string>
     <string name="relative_date_yesterday">昨天 %1$s</string>
+    <string name="replied_time">%1$s回复</string>
+    <string name="replied_time_after_number">%1$s 回复</string>
     <string name="title_activity_edit_profile">编辑资料</string>
     <string name="button_save_profile">保存修改</string>
     <string name="title_username">用户名</string>
@@ -395,7 +430,7 @@
     <string name="toast_feature_unavailable">暂不支持此功能</string>
     <string name="desc_permission_post_notifications">用于发送消息通知、显示一键签到进度</string>
     <string name="source_code">开源代码</string>
-    <string name="title_settings_more">其他</string>
+    <string name="title_settings_more">通用</string>
     <string name="title_settings_post">发帖与回帖</string>
     <string name="title_login">登录</string>
     <string name="title_link_opening">外部链接打开方式</string>
@@ -412,6 +447,7 @@
     <string name="tip_tieba_links">在浏览器或其他应用中点按 tieba.baidu.com 的链接时，直接用 Oolong 打开。此项在系统设置中管理。</string>
     <string name="settings_group_links">链接</string>
     <string name="settings_group_storage">存储</string>
+    <string name="settings_group_home_screen">桌面</string>
     <string name="settings_group_theme">主题</string>
     <string name="settings_group_text_and_icon">字体与图标</string>
     <string name="settings_group_effects">界面效果</string>
@@ -723,6 +759,7 @@
     <string name="block_reason_keyword">关键词「%1$s」</string>
     <string name="block_reason_regex">正则「%1$s」</string>
     <string name="settings_block_video">不看视频帖</string>
+    <string name="settings_block_activity">不看官方活动帖</string>
     <string name="btn_full_screen">全屏</string>
     <string name="btn_play">播放</string>
     <string name="title_sub_posts">%d 楼的回复</string>
@@ -738,6 +775,8 @@
     <string name="reply_notice_dismiss">不再提示</string>
     <string name="reply_official_client">官方客户端</string>
     <string name="reply_copied_for_official">内容已复制，可在官方客户端粘贴</string>
+    <string name="reply_verify">去验证</string>
+    <string name="title_captcha">安全验证</string>
     <string name="reply_error_verification">完成验证后才能发送，内容已保留</string>
     <string name="reply_error_upload">无法上传图片：%1$s</string>
     <string name="reply_error_send">无法发送：%1$s</string>
@@ -963,6 +1002,8 @@
     <string name="crash_kind_freeze">应用无响应</string>
     <string name="crash_kind_native">原生崩溃</string>
     <string name="title_dialog_crashed">上次异常退出</string>
+    <string name="title_dialog_import_restored">已恢复导入前的数据</string>
+    <string name="message_dialog_import_restored">从贴吧 Lite 导入的数据使应用无法打开，已恢复到导入之前的状态。</string>
     <string name="message_dialog_crashed">崩溃日志已保存在本机，反馈问题时可以附上。</string>
     <string name="button_view_crash_log">查看</string>
     <string name="message_dialog_crashed_send">崩溃日志已保存在本机。发送给开发者有助于修复这个问题，日志不含账号信息。</string>
@@ -975,6 +1016,15 @@
     <string name="title_send_crash_log">发送给开发者</string>
     <string name="toast_crash_log_sent">已发送</string>
     <string name="toast_crash_log_send_failed">无法发送，下次启动时重试</string>
+    <string name="title_error_records">错误记录</string>
+    <string name="error_records_empty">没有错误记录</string>
+    <string name="title_dialog_clear_error_records">清除全部错误记录？</string>
+    <string name="button_error_details">详情</string>
+    <string name="title_error_details">错误详情</string>
+    <string name="toast_error_send_failed">无法发送</string>
+    <plurals name="error_record_times">
+        <item quantity="other">%1$s · 共 %2$d 次</item>
+    </plurals>
     <string name="settings_group_auto_sign_conditions">按时运行</string>
     <string name="value_allowed">已允许</string>
     <string name="value_not_allowed">未允许</string>
@@ -1014,4 +1064,50 @@
     <plurals name="stored_with_replies">
         <item quantity="other">%d 帖有新回复</item>
     </plurals>
+    <string name="appwidget_topics_description">贴吧正在热议的话题</string>
+    <string name="appwidget_ranking_description">近一天浏览最多的帖子</string>
+    <string name="appwidget_ranking_note">浏览最多 · 近一天</string>
+    <string name="appwidget_forum_name">吧动态</string>
+    <string name="appwidget_forum_description">一个吧的最新、热门或精华帖子</string>
+    <string name="appwidget_sign">签到</string>
+    <string name="appwidget_signing">签到中</string>
+    <string name="appwidget_level">Lv.%1$d</string>
+    <string name="appwidget_replies">%1$s 回复</string>
+    <string name="appwidget_forums_name">常逛的吧</string>
+    <string name="appwidget_forums_description">关注的吧或最近逛的吧</string>
+    <string name="appwidget_forum_title">%1$s吧</string>
+    <string name="appwidget_load_failed">加载失败，点按重试</string>
+    <string name="appwidget_pick_forum">点按选择一个吧</string>
+    <string name="appwidget_login">登录后显示你的吧</string>
+    <string name="appwidget_no_forums">还没有逛过的吧</string>
+    <string name="appwidget_setup_shows">内容</string>
+    <string name="title_widgets">桌面小部件</string>
+    <string name="button_go_to_settings">去设置</string>
+    <string name="title_home_screen_permission">需要「桌面快捷方式」权限</string>
+    <string name="message_home_screen_permission">在系统的应用权限里打开「桌面快捷方式」，才能把小部件和快捷方式放到桌面。</string>
+    <string name="widgets_placed">桌面上的</string>
+    <string name="widgets_add">添加到桌面</string>
+    <string name="widgets_pin_unsupported">当前桌面不支持从这里添加，可在桌面空白处长按添加</string>
+    <string name="appwidget_setup_forum">吧</string>
+    <string name="appwidget_setup_forums">显示哪些吧</string>
+    <string name="appwidget_setup_add">添加</string>
+    <string name="appwidget_setup_done">完成</string>
+    <string name="appwidget_member_count">%1$s 人关注</string>
+    <string name="appwidget_source_followed_note">置顶的吧排在前面</string>
+    <string name="appwidget_source_visited_note">按最近打开的先后</string>
+    <string name="appwidget_source_followed">关注的吧</string>
+    <string name="appwidget_source_visited">最近逛的吧</string>
+    <string name="appwidget_setup_search">搜索吧</string>
+    <string name="appwidget_mix_name">热议与常逛</string>
+    <string name="appwidget_mix_description">热议话题和你常逛的吧</string>
+    <string name="assistant_display_description">看热议、搜帖子、读帖子，在乌龙里打开</string>
+    <string name="shortcut_back">返回</string>
+    <string name="shortcut_refresh">刷新</string>
+    <string name="shortcut_next_item">下一项</string>
+    <string name="shortcut_previous_item">上一项</string>
+    <string name="shortcut_page_down">向下翻页</string>
+    <string name="shortcut_page_up">向上翻页</string>
+    <string name="shortcut_send_reply">发送回复</string>
+    <string name="menu_open_in_new_window">在新窗口打开</string>
+    <string name="menu_open_in_new_window_short">新窗口</string>
 </resources>

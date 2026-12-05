@@ -7,7 +7,7 @@
         errorLine1="                imei = telephonyManager.getDeviceId();"
         errorLine2="                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/oolong/client/utils/MobileInfoUtil.java"
+            file="src/main/java/oolong/client/data/identity/MobileInfoUtil.java"
             line="20"
             column="24"/>
     </issue>
@@ -29,7 +29,7 @@
         errorLine1="        return &quot;${String.format(&quot;%02d&quot;, hours)}:${"
         errorLine2="                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/oolong/client/ui/widgets/compose/picker/TimePicker.kt"
+            file="src/main/java/oolong/client/ui/designsystem/picker/TimePicker.kt"
             line="129"
             column="19"/>
     </issue>
@@ -40,7 +40,7 @@
         errorLine1="            String.format("
         errorLine2="            ^">
         <location
-            file="src/main/java/oolong/client/ui/widgets/compose/picker/TimePicker.kt"
+            file="src/main/java/oolong/client/ui/designsystem/picker/TimePicker.kt"
             line="130"
             column="13"/>
     </issue>
@@ -51,7 +51,7 @@
         errorLine1="        val intent = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)"
         errorLine2="                            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/oolong/client/utils/BackgroundSettings.kt"
+            file="src/main/java/oolong/client/data/settings/BackgroundSettings.kt"
             line="104"
             column="29"/>
     </issue>
@@ -62,7 +62,7 @@
         errorLine1="        val intent = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)"
         errorLine2="                                                                                ~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/oolong/client/utils/BackgroundSettings.kt"
+            file="src/main/java/oolong/client/data/settings/BackgroundSettings.kt"
             line="104"
             column="81"/>
     </issue>
@@ -73,7 +73,7 @@
         errorLine1="            return Intent(MediaStore.ACTION_PICK_IMAGES).apply {"
         errorLine2="                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/oolong/client/utils/ImagePicker.kt"
+            file="src/main/java/oolong/client/media/ImagePicker.kt"
             line="79"
             column="27"/>
     </issue>
@@ -84,7 +84,7 @@
         errorLine1="                    putExtra(MediaStore.EXTRA_PICK_IMAGES_MAX, input.maxItems)"
         errorLine2="                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/oolong/client/utils/ImagePicker.kt"
+            file="src/main/java/oolong/client/media/ImagePicker.kt"
             line="82"
             column="30"/>
     </issue>
@@ -106,7 +106,7 @@
         errorLine1="            val result = Class.forName(&quot;android.miui.AppOpsUtils&quot;)"
         errorLine2="                         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/oolong/client/utils/BackgroundSettings.kt"
+            file="src/main/java/oolong/client/data/settings/BackgroundSettings.kt"
             line="47"
             column="26"/>
     </issue>
@@ -117,7 +117,7 @@
         errorLine1="        Class.forName(&quot;android.os.SystemProperties&quot;).getMethod(&quot;get&quot;, String::class.java).invoke(null, name) as String"
         errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/oolong/client/utils/BackgroundSettings.kt"
+            file="src/main/java/oolong/client/data/settings/BackgroundSettings.kt"
             line="128"
             column="9"/>
     </issue>
@@ -321,23 +321,12 @@
     </issue>
 
     <issue
-        id="ComposableNaming"
-        message="Composable functions that return Unit should start with an uppercase letter"
-        errorLine1="inline fun &lt;reified Event : GlobalEvent> onGlobalEvent("
-        errorLine2="                                         ~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/oolong/client/arch/GlobalEvent.kt"
-            line="90"
-            column="42"/>
-    </issue>
-
-    <issue
         id="ConfigurationScreenWidthHeight"
         message="Using Configuration.screenHeightDp instead of LocalWindowInfo.current.containerSize"
         errorLine1="    val maxHeight = LocalConfiguration.current.screenHeightDp.dp * 0.6f"
         errorLine2="                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/oolong/client/ui/widgets/compose/CopySheet.kt"
+            file="src/main/java/oolong/client/ui/components/CopySheet.kt"
             line="126"
             column="21"/>
     </issue>
@@ -348,7 +337,7 @@
         errorLine1="                                        drawable = LocalContext.current.getDrawable("
         errorLine2="                                                   ^">
         <location
-            file="src/main/java/oolong/client/ui/page/settings/custom/CustomSettingsPage.kt"
+            file="src/main/java/oolong/client/ui/settings/custom/CustomSettingsPage.kt"
             line="162"
             column="52"/>
     </issue>
@@ -359,7 +348,7 @@
         errorLine1="                                        drawable = LocalContext.current.getDrawable("
         errorLine2="                                                   ^">
         <location
-            file="src/main/java/oolong/client/ui/page/settings/custom/CustomSettingsPage.kt"
+            file="src/main/java/oolong/client/ui/settings/custom/CustomSettingsPage.kt"
             line="173"
             column="52"/>
     </issue>
@@ -370,7 +359,7 @@
         errorLine1="                                        drawable = LocalContext.current.getDrawable("
         errorLine2="                                                   ^">
         <location
-            file="src/main/java/oolong/client/ui/page/settings/custom/CustomSettingsPage.kt"
+            file="src/main/java/oolong/client/ui/settings/custom/CustomSettingsPage.kt"
             line="184"
             column="52"/>
     </issue>
@@ -381,7 +370,7 @@
         errorLine1="                context.getString(R.string.title_default)"
         errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/oolong/client/ui/page/login/LoginPage.kt"
+            file="src/main/java/oolong/client/ui/login/LoginPage.kt"
             line="92"
             column="17"/>
     </issue>
@@ -392,7 +381,7 @@
         errorLine1="                                snackbarHostState.showSnackbar(context.getString(R.string.toast_clear_picture_cache_success))"
         errorLine2="                                                               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/oolong/client/ui/page/settings/more/MoreSettingsPage.kt"
+            file="src/main/java/oolong/client/ui/settings/more/MoreSettingsPage.kt"
             line="122"
             column="64"/>
     </issue>
@@ -403,7 +392,7 @@
         errorLine1="                description = context.getString(R.string.desc_permission_post_notifications)"
         errorLine2="                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/oolong/client/ui/page/settings/oksign/OKSignSettingsPage.kt"
+            file="src/main/java/oolong/client/ui/settings/oksign/OKSignSettingsPage.kt"
             line="96"
             column="31"/>
     </issue>
@@ -414,7 +403,7 @@
         errorLine1="                context.getString(R.string.title_default)"
         errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/oolong/client/ui/page/webview/WebViewPage.kt"
+            file="src/main/java/oolong/client/ui/webview/WebViewPage.kt"
             line="117"
             column="17"/>
     </issue>
@@ -425,7 +414,7 @@
         errorLine1="        val metrics = context.resources.displayMetrics"
         errorLine2="                      ~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/oolong/client/ui/page/settings/theme/TranslucentThemePage.kt"
+            file="src/main/java/oolong/client/ui/settings/theme/TranslucentThemePage.kt"
             line="515"
             column="23"/>
     </issue>
@@ -436,7 +425,7 @@
         errorLine1="    modifier: Modifier = Modifier"
         errorLine2="    ~~~~~~~~">
         <location
-            file="src/main/java/oolong/client/ui/page/main/explore/hot/HotPage.kt"
+            file="src/main/java/oolong/client/ui/main/explore/hot/HotPage.kt"
             line="396"
             column="5"/>
     </issue>
@@ -447,7 +436,7 @@
         errorLine1="    listModifier: Modifier,"
         errorLine2="    ~~~~~~~~~~~~">
         <location
-            file="src/main/java/oolong/client/ui/page/reader/ReaderScreen.kt"
+            file="src/main/java/oolong/client/ui/reader/ReaderScreen.kt"
             line="774"
             column="5"/>
     </issue>
@@ -458,7 +447,7 @@
         errorLine1="private class BottomSheetScene&lt;T : Any>("
         errorLine2="              ~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/oolong/client/ui/navigation/BottomSheetScene.kt"
+            file="src/main/java/oolong/client/navigation/BottomSheetScene.kt"
             line="55"
             column="15"/>
     </issue>
@@ -469,7 +458,7 @@
         errorLine1="                when (exit.reason) {"
         errorLine2="                ~~~~">
         <location
-            file="src/main/java/oolong/client/components/CrashLogs.kt"
+            file="src/main/java/oolong/client/diagnostics/CrashLogs.kt"
             line="64"
             column="17"/>
     </issue>
@@ -480,7 +469,7 @@
         errorLine1="            when (playbackState) {"
         errorLine2="            ~~~~">
         <location
-            file="src/main/java/oolong/client/ui/widgets/compose/Voices.kt"
+            file="src/main/java/oolong/client/ui/designsystem/Voices.kt"
             line="198"
             column="13"/>
     </issue>
@@ -498,22 +487,11 @@
 
     <issue
         id="UseRequiresApi"
-        message="Use `@RequiresApi(24) instead of `@TargetApi` to propagate the requirement to users of `OKSignTileService`"
-        errorLine1="@TargetApi(24)"
-        errorLine2="~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/oolong/client/services/OKSignTileService.java"
-            line="9"
-            column="1"/>
-    </issue>
-
-    <issue
-        id="UseRequiresApi"
         message="Use `@RequiresApi(Build.VERSION_CODES.JELLY_BEAN_MR2) instead of `@TargetApi` to propagate the requirement to callers of `blur`"
         errorLine1="    @TargetApi(Build.VERSION_CODES.JELLY_BEAN_MR2)"
         errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/oolong/client/components/transformations/internal/RSBlur.java"
+            file="src/main/java/oolong/client/media/image/blur/RSBlur.java"
             line="31"
             column="5"/>
     </issue>
@@ -524,7 +502,7 @@
         errorLine1="    @TargetApi(Build.VERSION_CODES.JELLY_BEAN_MR2)"
         errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/oolong/client/components/transformations/internal/SupportRSBlur.java"
+            file="src/main/java/oolong/client/media/image/blur/SupportRSBlur.java"
             line="31"
             column="5"/>
     </issue>
@@ -535,7 +513,7 @@
         errorLine1="                                        drawable = LocalContext.current.getDrawable("
         errorLine2="                                                   ^">
         <location
-            file="src/main/java/oolong/client/ui/page/settings/custom/CustomSettingsPage.kt"
+            file="src/main/java/oolong/client/ui/settings/custom/CustomSettingsPage.kt"
             line="162"
             column="52"/>
     </issue>
@@ -546,7 +524,7 @@
         errorLine1="                                        drawable = LocalContext.current.getDrawable("
         errorLine2="                                                   ^">
         <location
-            file="src/main/java/oolong/client/ui/page/settings/custom/CustomSettingsPage.kt"
+            file="src/main/java/oolong/client/ui/settings/custom/CustomSettingsPage.kt"
             line="173"
             column="52"/>
     </issue>
@@ -557,7 +535,7 @@
         errorLine1="                                        drawable = LocalContext.current.getDrawable("
         errorLine2="                                                   ^">
         <location
-            file="src/main/java/oolong/client/ui/page/settings/custom/CustomSettingsPage.kt"
+            file="src/main/java/oolong/client/ui/settings/custom/CustomSettingsPage.kt"
             line="184"
             column="52"/>
     </issue>
@@ -601,19 +579,8 @@
         errorLine1="@RequiresApi(23)"
         errorLine2="~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/oolong/client/ui/common/theme/compose/DynamicTonalPalette.kt"
+            file="src/main/java/oolong/client/ui/designsystem/theme/DynamicTonalPalette.kt"
             line="89"
-            column="1"/>
-    </issue>
-
-    <issue
-        id="ObsoleteSdkInt"
-        message="Unnecessary; `SDK_INT` is always >= 24"
-        errorLine1="@TargetApi(24)"
-        errorLine2="~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/oolong/client/services/OKSignTileService.java"
-            line="9"
             column="1"/>
     </issue>
 
@@ -623,7 +590,7 @@
         errorLine1="    @TargetApi(Build.VERSION_CODES.JELLY_BEAN_MR2)"
         errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/oolong/client/components/transformations/internal/RSBlur.java"
+            file="src/main/java/oolong/client/media/image/blur/RSBlur.java"
             line="31"
             column="5"/>
     </issue>
@@ -634,7 +601,7 @@
         errorLine1="    @TargetApi(Build.VERSION_CODES.JELLY_BEAN_MR2)"
         errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/oolong/client/components/transformations/internal/SupportRSBlur.java"
+            file="src/main/java/oolong/client/media/image/blur/SupportRSBlur.java"
             line="31"
             column="5"/>
     </issue>
@@ -652,7 +619,7 @@
         errorLine1="        private var instance: AppPreferencesUtils? = null"
         errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/oolong/client/utils/AppPreferencesUtils.kt"
+            file="src/main/java/oolong/client/data/settings/AppPreferencesUtils.kt"
             line="30"
             column="9"/>
     </issue>
@@ -663,7 +630,7 @@
         errorLine1="        val fraction = pagerState.currentPageOffsetFraction"
         errorLine2="                                  ~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/oolong/client/ui/widgets/compose/Tabs.kt"
+            file="src/main/java/oolong/client/ui/designsystem/Tabs.kt"
             line="420"
             column="35"/>
     </issue>
@@ -674,7 +641,7 @@
         errorLine1="        var closingFade by remember { mutableStateOf(1f) }"
         errorLine2="                                      ~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/oolong/client/ui/page/photoview/PhotoViewerOverlay.kt"
+            file="src/main/java/oolong/client/ui/photoview/PhotoViewerOverlay.kt"
             line="140"
             column="39"/>
     </issue>
@@ -685,7 +652,7 @@
         errorLine1="    var height by remember { mutableStateOf(preferences.imeHeight) }"
         errorLine2="                             ~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/oolong/client/ui/page/reply/ReplyChrome.kt"
+            file="src/main/java/oolong/client/ui/reply/ReplyChrome.kt"
             line="850"
             column="30"/>
     </issue>
@@ -696,7 +663,7 @@
         errorLine1="    var raw by remember { mutableStateOf(fractionOf(value)) }"
         errorLine2="                          ~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/oolong/client/ui/widgets/compose/Slider.kt"
+            file="src/main/java/oolong/client/ui/designsystem/Slider.kt"
             line="104"
             column="27"/>
     </issue>
@@ -707,7 +674,7 @@
         errorLine1="    var dim by rememberSaveable { mutableStateOf(TranslucentWallpaper.DEFAULT_DIM) }"
         errorLine2="                                  ~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/oolong/client/ui/page/settings/theme/TranslucentThemePage.kt"
+            file="src/main/java/oolong/client/ui/settings/theme/TranslucentThemePage.kt"
             line="125"
             column="35"/>
     </issue>
@@ -718,7 +685,7 @@
         errorLine1="                    var blurDraft by remember(blur) { mutableStateOf(wallpaper.blurPosition) }"
         errorLine2="                                                      ~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/oolong/client/ui/page/settings/theme/TranslucentThemePage.kt"
+            file="src/main/java/oolong/client/ui/settings/theme/TranslucentThemePage.kt"
             line="206"
             column="55"/>
     </issue>
@@ -729,7 +696,7 @@
         errorLine1="        .offset(x = indicatorOffset)"
         errorLine2="         ~~~~~~">
         <location
-            file="src/main/java/oolong/client/ui/widgets/compose/Tabs.kt"
+            file="src/main/java/oolong/client/ui/designsystem/Tabs.kt"
             line="367"
             column="10"/>
     </issue>
@@ -740,7 +707,7 @@
         errorLine1="                .offset(x = animatedIndicatorOffset, y = (-8).dp)"
         errorLine2="                 ~~~~~~">
         <location
-            file="src/main/java/oolong/client/ui/widgets/compose/Tabs.kt"
+            file="src/main/java/oolong/client/ui/designsystem/Tabs.kt"
             line="436"
             column="18"/>
     </issue>
@@ -751,7 +718,7 @@
         errorLine1="                .offset(x = animatedIndicatorOffset, y = (-8).dp)"
         errorLine2="                 ~~~~~~">
         <location
-            file="src/main/java/oolong/client/ui/widgets/compose/Tabs.kt"
+            file="src/main/java/oolong/client/ui/designsystem/Tabs.kt"
             line="459"
             column="18"/>
     </issue>

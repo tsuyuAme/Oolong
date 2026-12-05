@@ -54,6 +54,7 @@ forum
 fullscreen
 fullscreen_exit
 gesture
+grid_view
 hd
 heart_broken
 image
@@ -120,3 +121,5 @@ view_agenda
 visibility
 visibility_off
 warning
+new_window
+settings

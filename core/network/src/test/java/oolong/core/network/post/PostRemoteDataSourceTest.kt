@@ -7,16 +7,6 @@ import mockwebserver3.MockWebServer
 import okhttp3.MultipartReader
 import okio.Buffer
 import okio.ByteString
-import oolong.client.api.models.protos.Anti
-import oolong.client.api.models.protos.Error
-import oolong.client.api.models.protos.PostAntiInfo
-import oolong.client.api.models.protos.addPollPost.AddPollPostRequest
-import oolong.client.api.models.protos.addPollPost.AddPollPostResponse
-import oolong.client.api.models.protos.addPollPost.AddPollPostResponseData
-import oolong.client.api.models.protos.addPost.AddPostRequest
-import oolong.client.api.models.protos.addPost.AddPostRequestData
-import oolong.client.api.models.protos.addPost.AddPostResponse
-import oolong.client.api.models.protos.addPost.AddPostResponseData
 import oolong.core.network.CommonParams
 import oolong.core.network.FakeDevice
 import oolong.core.network.FakeInstall
@@ -29,6 +19,17 @@ import oolong.core.network.fakeSession
 import oolong.core.network.form.FormSignature
 import oolong.core.network.identity.Session
 import oolong.core.network.identity.SessionProvider
+import oolong.core.network.protos.Anti
+import oolong.core.network.protos.Error
+import oolong.core.network.protos.PostAntiInfo
+import oolong.core.network.protos.addPollPost.AddPollPostRequest
+import oolong.core.network.protos.addPollPost.AddPollPostResponse
+import oolong.core.network.protos.addPollPost.AddPollPostResponseData
+import oolong.core.network.protos.addPost.AddPostRequest
+import oolong.core.network.protos.addPost.AddPostRequestData
+import oolong.core.network.protos.addPost.AddPostResponse
+import oolong.core.network.protos.addPost.AddPostResponseData
+import oolong.core.network.testing.withoutStatistics
 import org.junit.After
 import kotlin.random.Random
 import kotlin.test.Test
@@ -96,10 +97,10 @@ class PostRemoteDataSourceTest {
         val params = fields.filter { it.first != "sign" }
         assertEquals(FormSignature.sign(params), fields.single { it.first == "sign" }.second)
         assertEquals(null, fields.singleOrNull { it.first == "sig" })
-        assertEquals(commonParams.form(TiebaProfile.PROTO_12_52).toSet(), params.toSet())
+        assertEquals(commonParams.form(TiebaProfile.PROTO).toSet(), params.withoutStatistics().toSet())
 
         val sent = AddPostRequest.ADAPTER.decode(parts.last().second).data_!!
-        assertEquals(commonParams.protobuf(TiebaProfile.PROTO_12_52, includeTbs = true), sent.common)
+        assertEquals(commonParams.protobuf(TiebaProfile.PROTO, includeTbs = true), sent.common)
         assertEquals("tbs-value", sent.common?.tbs)
         assertEquals("", sent.tbs)
         assertEquals("", sent.bot_conf)

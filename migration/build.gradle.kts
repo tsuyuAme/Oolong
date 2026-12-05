@@ -22,10 +22,12 @@ val keystoreFile: String = keystoreProperties.getProperty("keystore.file", "")
 
 android {
     namespace = "oolong.migration"
-    compileSdk = 37
+    compileSdk {
+        version = release(37) { minorApiLevel = 1 }
+    }
     defaultConfig {
         applicationId = "com.huanchengfly.tieba.post"
-        minSdk = 24
+        minSdk = 26
         targetSdk = 37
         // Above every version of the old app (its last was 390102)
         versionCode = 390200
@@ -67,6 +69,6 @@ kotlin {
 
 dependencies {
     // The app's own shapes, spacing, type, motion and press feedback, so the dialog is the app's
-    implementation(project(":core:ui"))
+    implementation(project(":core:designsystem"))
     implementation(libs.androidx.activity.compose)
 }

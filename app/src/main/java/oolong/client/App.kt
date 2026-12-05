@@ -13,6 +13,8 @@ import android.webkit.WebView
 import androidx.annotation.Keep
 import androidx.annotation.RequiresApi
 import androidx.appcompat.app.AppCompatDelegate
+import androidx.compose.runtime.Composer
+import androidx.compose.runtime.tooling.ComposeStackTraceMode
 import androidx.core.content.edit
 import androidx.core.content.pm.PackageInfoCompat
 import coil3.ImageLoader
@@ -20,18 +22,22 @@ import coil3.PlatformContext
 import coil3.SingletonImageLoader
 import com.github.gzuliyujiang.oaid.DeviceID
 import dagger.hilt.android.HiltAndroidApp
-import oolong.client.components.AppStorage
-import oolong.client.components.CrashLogs
-import oolong.client.components.OAIDGetter
-import oolong.client.components.images.newAppImageLoader
-import oolong.client.migration.LegacyImport
-import oolong.client.ui.widgets.compose.VoicePlayback
-import oolong.client.utils.AppIconUtil
-import oolong.client.utils.ClientUtils
-import oolong.client.utils.EmoticonManager
-import oolong.client.utils.SharedPreferencesUtil
-import oolong.client.utils.ThemeUtil
-import oolong.client.utils.packageInfo
+import oolong.client.data.emoticon.EmoticonManager
+import oolong.client.data.history.Incognito
+import oolong.client.data.identity.ClientUtils
+import oolong.client.data.identity.OAIDGetter
+import oolong.client.data.legacy.LegacyImport
+import oolong.client.data.settings.AppIconUtil
+import oolong.client.data.storage.AppStorage
+import oolong.client.diagnostics.CrashLogs
+import oolong.client.diagnostics.RequestRecorder
+import oolong.client.media.image.newAppImageLoader
+import oolong.client.ui.appwidget.WidgetPreviews
+import oolong.client.ui.appwidget.WidgetUpdates
+import oolong.client.ui.appwidget.widgetEntryPoint
+import oolong.client.ui.designsystem.VoicePlayback
+import oolong.client.ui.designsystem.theme.ThemeUtil
+import oolong.client.util.packageInfo
 import kotlin.concurrent.thread
 
 @HiltAndroidApp
@@ -57,6 +63,8 @@ class App : Application(), SingletonImageLoader.Factory {
     }
 
     override fun attachBaseContext(base: Context) {
+        // First, so that a crash anywhere after it is kept, from content providers on
+        CrashLogs.install(base) { LegacyImport.crashed(base) }
         // Before content providers, Hilt and anything else opens a database or preferences file
         LegacyImport.applyStaged(base)
         super.attachBaseContext(base)
@@ -65,7 +73,15 @@ class App : Application(), SingletonImageLoader.Factory {
     override fun onCreate() {
         INSTANCE = this
         super.onCreate()
-        CrashLogs.install(this)
+        LegacyImport.settle(this)
+        if (BuildConfig.DEBUG) RequestRecorder.attach(this)
+        // A crash while composing carries where in the UI it happened: by group key in release
+        // builds, which the mapping file turns back into functions and costs nothing until a crash,
+        // and from source information in debug builds, which are not minified. Crashes in measure
+        // and layout get it from source information only; StuckLayout covers the one seen there
+        Composer.setDiagnosticStackTraceMode(
+            if (BuildConfig.DEBUG) ComposeStackTraceMode.SourceInformation else ComposeStackTraceMode.GroupKeys,
+        )
         Incognito.follow(this)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
             setWebViewPath(this)
@@ -73,30 +89,17 @@ class App : Application(), SingletonImageLoader.Factory {
         // Before ClientUtils, whose sync request reads the install times set here
         Config.init(this)
         ClientUtils.init(this)
-        AppIconUtil.setIcon()
+        AppIconUtil.setIcon(this)
         AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM)
-        updateScreenInfo()
         registerActivityLifecycleCallbacks(ThemeAndVoiceCallbacks)
         registerActivityLifecycleCallbacks(OAIDGetter)
+        EmoticonManager.attach(this)
         thread {
             EmoticonManager.init(this@App)
         }
         thread { AppStorage.sweep(this@App) }
-    }
-
-    override fun onConfigurationChanged(newConfig: Configuration) {
-        super.onConfigurationChanged(newConfig)
-        updateScreenInfo()
-    }
-
-    /** The screen's size and density, for what reads them outside of Compose. */
-    private fun updateScreenInfo() {
-        val metrics = resources.displayMetrics
-        ScreenInfo.EXACT_SCREEN_HEIGHT = metrics.heightPixels
-        ScreenInfo.EXACT_SCREEN_WIDTH = metrics.widthPixels
-        ScreenInfo.DENSITY = metrics.density
-        ScreenInfo.SCREEN_HEIGHT = (metrics.heightPixels / metrics.density).toInt()
-        ScreenInfo.SCREEN_WIDTH = (metrics.widthPixels / metrics.density).toInt()
+        WidgetPreviews.publishOnce(this, widgetEntryPoint.applicationScope())
+        WidgetUpdates.follow(this, widgetEntryPoint.applicationScope())
     }
 
     /**
@@ -178,29 +181,16 @@ class App : Application(), SingletonImageLoader.Factory {
         }
     }
 
-    object ScreenInfo {
-        @JvmField
-        var EXACT_SCREEN_HEIGHT = 0
-
-        @JvmField
-        var EXACT_SCREEN_WIDTH = 0
-
-        @JvmField
-        var SCREEN_HEIGHT = 0
-
-        @JvmField
-        var SCREEN_WIDTH = 0
-
-        @JvmField
-        var DENSITY = 0f
-    }
-
     companion object {
         const val TAG = "App"
 
         private val packageName: String
             get() = INSTANCE.packageName
 
+        /**
+         * The app, for old code that reaches for it from anywhere. New code takes what it needs
+         * instead: injected (`@ApplicationContext`), from `LocalContext`, or as a parameter.
+         */
         @JvmStatic
         lateinit var INSTANCE: App
             private set
@@ -210,10 +200,6 @@ class App : Application(), SingletonImageLoader.Factory {
 
         val isSystemNight: Boolean
             get() = nightMode == Configuration.UI_MODE_NIGHT_YES
-
-        val isFirstRun: Boolean
-            get() = SharedPreferencesUtil.get(SharedPreferencesUtil.SP_APP_DATA)
-                .getBoolean("first", true)
 
         private val nightMode: Int
             get() = INSTANCE.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK

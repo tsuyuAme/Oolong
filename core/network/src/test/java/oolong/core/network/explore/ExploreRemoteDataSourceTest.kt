@@ -8,21 +8,22 @@ import kotlinx.serialization.json.jsonArray
 import mockwebserver3.MockResponse
 import okio.Buffer
 import okio.ByteString
-import oolong.client.api.models.protos.hotThreadList.HotThreadListRequest
-import oolong.client.api.models.protos.hotThreadList.HotThreadListResponse
-import oolong.client.api.models.protos.hotThreadList.HotThreadListResponseData
-import oolong.client.api.models.protos.personalized.PersonalizedRequest
-import oolong.client.api.models.protos.personalized.PersonalizedResponse
-import oolong.client.api.models.protos.personalized.PersonalizedResponseData
-import oolong.client.api.models.protos.topicList.TopicListRequest
-import oolong.client.api.models.protos.topicList.TopicListResponse
-import oolong.client.api.models.protos.topicList.TopicListResponseData
-import oolong.client.api.models.protos.userLike.UserLikeRequest
-import oolong.client.api.models.protos.userLike.UserLikeResponse
-import oolong.client.api.models.protos.userLike.UserLikeResponseData
 import oolong.core.network.FakeDevice
 import oolong.core.network.TiebaProfile
+import oolong.core.network.protos.hotThreadList.HotThreadListRequest
+import oolong.core.network.protos.hotThreadList.HotThreadListResponse
+import oolong.core.network.protos.hotThreadList.HotThreadListResponseData
+import oolong.core.network.protos.personalized.PersonalizedRequest
+import oolong.core.network.protos.personalized.PersonalizedResponse
+import oolong.core.network.protos.personalized.PersonalizedResponseData
+import oolong.core.network.protos.topicList.TopicListRequest
+import oolong.core.network.protos.topicList.TopicListResponse
+import oolong.core.network.protos.topicList.TopicListResponseData
+import oolong.core.network.protos.userLike.UserLikeRequest
+import oolong.core.network.protos.userLike.UserLikeResponse
+import oolong.core.network.protos.userLike.UserLikeResponseData
 import oolong.core.network.testing.FormServer
+import oolong.core.network.testing.assertProtobufParts
 import oolong.core.network.testing.assertSigned
 import oolong.core.network.testing.form
 import oolong.core.network.testing.multipartParts
@@ -43,13 +44,12 @@ class ExploreRemoteDataSourceTest {
         server.server.enqueue(MockResponse.Builder().body(Buffer().write(bytes)).build())
     }
 
-    private fun sentData(target: String, profile: TiebaProfile = TiebaProfile.PROTO_12_52): ByteString {
+    private fun sentData(target: String, profile: TiebaProfile = TiebaProfile.PROTO): ByteString {
         val request = server.takeRequest()
         assertEquals(target, request.target)
         commonParams.headers(profile).forEach { (name, value) -> assertEquals(value, request.headers[name], name) }
         val parts = multipartParts(request.headers["Content-Type"]!!, request.body!!)
-        assertEquals(listOf("stoken", "data"), parts.map { it.first })
-        return parts[1].second
+        return assertProtobufParts(parts)
     }
 
     @Test
@@ -61,7 +61,7 @@ class ExploreRemoteDataSourceTest {
         dataSource.personalized(refresh = false, page = 3)
 
         val target = "/c/f/excellent/personalized?cmd=309264&format=protobuf"
-        val refresh = PersonalizedRequest.ADAPTER.decode(sentData(target, TiebaProfile.PROTO_22_10)).data_!!
+        val refresh = PersonalizedRequest.ADAPTER.decode(sentData(target, TiebaProfile.PROTO)).data_!!
         assertEquals(1, refresh.load_type)
         assertEquals(1, refresh.pn)
         assertEquals(0, refresh.page_thread_count)
@@ -70,9 +70,9 @@ class ExploreRemoteDataSourceTest {
         assertEquals(1, refresh.is_newfeed)
         assertEquals(2, refresh.q_type)
         assertEquals(1, refresh.cache_column_style)
-        assertEquals(commonParams.protobuf(TiebaProfile.PROTO_22_10), refresh.common)
+        assertEquals(commonParams.protobuf(TiebaProfile.PROTO), refresh.common)
         assertEquals(commonParams.appPos(), refresh.app_pos)
-        val more = PersonalizedRequest.ADAPTER.decode(sentData(target, TiebaProfile.PROTO_22_10)).data_!!
+        val more = PersonalizedRequest.ADAPTER.decode(sentData(target, TiebaProfile.PROTO)).data_!!
         assertEquals(2, more.load_type)
         assertEquals(3, more.pn)
         assertEquals(12, more.page_thread_count)

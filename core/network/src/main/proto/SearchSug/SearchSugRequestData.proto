@@ -2,12 +2,12 @@ syntax = "proto3";
 
 package tieba.searchSug;
 
-option java_package = "oolong.client.api.models.protos.searchSug";
+option java_package = "oolong.core.network.protos.searchSug";
 
 import "CommonRequest.proto";
 
 message SearchSugRequestData {
   CommonRequest common = 1;
-  string word = 2;
-  string isforum = 3;
+  optional string isforum = 3;
+  optional string word = 2;
 }

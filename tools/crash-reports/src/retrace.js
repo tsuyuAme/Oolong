@@ -8,6 +8,8 @@ const FRAME = /^(\s*)at ([^\s(]+)\.([^\s.(]+)\(([^)]*)\)(.*)$/;
 // "java.lang.X: message", "Caused by: a.b: message", "Exception in thread "main" a.b"
 const HEADER = /^(\s*)(Exception in thread "[^"]*" |Caused by: |Suppressed: )?([A-Za-z_$][\w$]*(?:\.[\w$]+)*)(?:(: )(.*))?$/;
 const CLASS_NAME = /^[A-Za-z_$][\w$]*(?:\.[\w$]+)*$/;
+// "  Layout class: a.b what it is", a class the app names in a note after the trace
+const NAMED_CLASS = /^(\s*Layout class: )([A-Za-z_$][\w$]*(?:\.[\w$]+)*)(.*)$/;
 
 /**
  * Retraces [text]. [lookup](class, method) gives the record of an obfuscated class name, or null
@@ -53,6 +55,13 @@ export async function retrace(text, lookup) {
             continue;
         }
         outline = null;
+        const named = NAMED_CLASS.exec(line);
+        if (named) {
+            const record = await get(named[2]);
+            out.push(`${named[1]}${record ? record.n : named[2]}${named[3]}`);
+            thrown = null;
+            continue;
+        }
         const header = HEADER.exec(line);
         // A name without a package is taken for an exception only when the mapping has it
         const record = header && (await get(header[3]));

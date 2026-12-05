@@ -111,9 +111,9 @@
 -dontwarn okhttp3.internal.platform.ConscryptPlatform
 
 
-# Retrofit looks up the serializers of the JSON it reads by reflection. Wire protos share the
-# package, but their ADAPTER field is kept by converter-wire's own rules.
--keep class !oolong.client.api.models.protos.**, oolong.client.api.models.** { *; }
+# Retrofit looks up the serializers of the JSON it reads by reflection.
+-keep class oolong.client.data.identity.sofire.SofireResponse* { *; }
+-keep class oolong.client.media.upload.UploadPictureResultBean, oolong.client.media.upload.PicInfo* { *; }
 
 # kotlin
 -dontwarn kotlin.**
@@ -132,7 +132,7 @@
 # When nothing reads a response, R8 deletes its class and rewrites that signature to Object,
 # which no converter takes, so the call fails; the services' response classes are kept.
 -keep,allowobfuscation,allowoptimization class oolong.core.network.**.*Response
--keep,allowobfuscation,allowoptimization class oolong.client.api.models.protos.**Response
+-keep,allowobfuscation,allowoptimization class oolong.core.network.protos.**Response
 
 # Keep `Companion` object fields of serializable classes.
 # This avoids serializer lookup through `getDeclaredClasses` as done for named companion objects.
@@ -184,6 +184,21 @@
 -dontwarn org.openjsse.javax.net.ssl.SSLSocket
 -dontwarn org.openjsse.net.ssl.OpenJSSE
 
+# Fields StuckLayout reads to name the node a "layout state is not idle" crash is about.
+# Names only: the fields are still optimised as before
+-keepclassmembernames class androidx.compose.ui.node.LayoutNode {
+    androidx.compose.ui.node.LayoutNodeLayoutDelegate layoutDelegate;
+    androidx.compose.ui.node.MutableVectorWithMutationTracking _foldedChildren;
+    androidx.compose.ui.layout.MeasurePolicy measurePolicy;
+    androidx.compose.ui.Modifier _modifier;
+}
+-keepclassmembernames class androidx.compose.ui.node.LayoutNodeLayoutDelegate {
+    androidx.compose.ui.node.LayoutNode$LayoutState layoutState;
+}
+-keepclassmembernames class androidx.compose.ui.node.MutableVectorWithMutationTracking {
+    androidx.compose.runtime.collection.MutableVector vector;
+}
+
 # Compose Runtime Tracing
 -assumenosideeffects public class androidx.compose.runtime.ComposerKt {
    boolean isTraceInProgress();
@@ -198,9 +213,6 @@
 
 -keep,allowobfuscation,allowshrinking class kotlinx.coroutines.Deferred
 -keep,allowobfuscation,allowshrinking class * extends kotlinx.coroutines.Deferred
-
--keep,allowobfuscation,allowshrinking class oolong.client.api.retrofit.ApiResult
--keep,allowobfuscation,allowshrinking class * extends oolong.client.api.retrofit.ApiResult
 
 -keep,allowobfuscation,allowshrinking interface retrofit2.Call
 -keep,allowobfuscation,allowshrinking class retrofit2.Response

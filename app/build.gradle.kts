@@ -64,10 +64,12 @@ if (!isSelfBuild && !sha.isNullOrEmpty()) {
 }
 
 android {
-    compileSdk = 37
+    compileSdk {
+        version = release(37) { minorApiLevel = 1 }
+    }
     defaultConfig {
         applicationId = "oolong.client"
-        minSdk = 24
+        minSdk = 26
         targetSdk = 37
         versionCode = applicationVersionCode
         versionName = applicationVersionName
@@ -96,7 +98,9 @@ android {
                 storePassword = keystoreProperties.getProperty("keystore.password")
                 keyAlias = keystoreProperties.getProperty("keystore.key.alias")
                 keyPassword = keystoreProperties.getProperty("keystore.key.password")
-                enableV1Signing = true
+                // Android 7.0, the oldest the app runs on, checks v2 and later;
+                // v1 only adds a digest of every file
+                enableV1Signing = false
                 enableV2Signing = true
                 enableV3Signing = true
                 enableV4Signing = true
@@ -238,7 +242,7 @@ dependencies {
     implementation(libs.androidx.lifecycle.viewmodel.navigation3)
 
     implementation(project(":core:network"))
-    implementation(project(":core:ui"))
+    implementation(project(":core:designsystem"))
 
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)
@@ -310,7 +314,11 @@ dependencies {
     implementation(libs.androidx.room.runtime)
     implementation(libs.androidx.room.ktx)
     ksp(libs.androidx.room.compiler)
+    implementation(libs.androidx.work.runtime)
     implementation(libs.androidx.palette)
+    implementation(libs.androidx.glance.appwidget)
+    implementation(libs.androidx.appfunctions)
+    ksp(libs.androidx.appfunctions.compiler)
     // Installs the baseline profile on sideloaded installs, which no store compiles ahead
     implementation(libs.androidx.profileinstaller)
     baselineProfile(project(":baselineprofile"))
@@ -332,8 +340,6 @@ dependencies {
     androidTestImplementation(libs.androidx.test.rules)
     androidTestImplementation(libs.androidx.test.espresso.core)
     androidTestRuntimeOnly(libs.androidx.test.runner)
-
-    implementation(libs.google.material)
 
     implementation(libs.okhttp)
     implementation(libs.retrofit)

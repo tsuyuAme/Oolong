@@ -3,12 +3,13 @@ package oolong.core.network.search
 import kotlinx.coroutines.test.runTest
 import mockwebserver3.MockResponse
 import okio.Buffer
-import oolong.client.api.models.protos.searchSug.SearchSugRequest
-import oolong.client.api.models.protos.searchSug.SearchSugResponse
-import oolong.client.api.models.protos.searchSug.SearchSugResponseData
 import oolong.core.network.FakeDevice
 import oolong.core.network.TiebaProfile
 import oolong.core.network.TiebaServerException
+import oolong.core.network.UnreadableResponseException
+import oolong.core.network.protos.searchSug.SearchSugRequest
+import oolong.core.network.protos.searchSug.SearchSugResponse
+import oolong.core.network.protos.searchSug.SearchSugResponseData
 import oolong.core.network.testing.FormServer
 import oolong.core.network.testing.multipartParts
 import org.junit.After
@@ -43,6 +44,18 @@ class SearchRemoteDataSourceTest {
     }
 
     @Test
+    fun `a web page where data was expected names the endpoint and what came`() = runTest {
+        server.server.enqueue(
+            MockResponse.Builder().addHeader("Content-Type", "text/html; charset=utf-8").body("<html>安全验证</html>").build()
+        )
+
+        val error = assertFailsWith<UnreadableResponseException> { dataSource.threads("k", 1, SearchSort.NEWEST) }
+
+        assertEquals("mo/q/search/thread", error.endpoint)
+        assertEquals("text/html", error.contentType)
+    }
+
+    @Test
     fun `reads fuzzy forum matches whether they come as a list or an object`() = runTest {
         server.enqueue(
             """{"no":0,"error":"success","data":{"exactMatch":{"forum_id":"52","forum_name":"测试"},
@@ -60,7 +73,7 @@ class SearchRemoteDataSourceTest {
             request.headers["Referer"],
         )
         assertEquals("com.baidu.tieba", request.headers["X-Requested-With"])
-        commonParams.headers(TiebaProfile.WEB_12_52).forEach { (name, value) -> assertEquals(value, request.headers[name], name) }
+        commonParams.headers(TiebaProfile.WEB).forEach { (name, value) -> assertEquals(value, request.headers[name], name) }
         assertEquals(52L, first.exactMatch?.forumId)
         assertEquals(listOf("a", "b"), first.fuzzyForums.map { it.forumName })
         assertNull(second.exactMatch)
@@ -99,7 +112,7 @@ class SearchRemoteDataSourceTest {
         assertEquals("2", url.queryParameter("ct"))
         assertEquals("20", url.queryParameter("rn"))
         assertNull(url.queryParameter("is_use_zonghe"))
-        assertEquals("12.52.1.0", url.queryParameter("cv"))
+        assertEquals("22.10.1.0", url.queryParameter("cv"))
         assertEquals(true, request.headers["Referer"]?.contains("forumName=%E6%B5%8B%E8%AF%95&forumId=52"))
     }
 

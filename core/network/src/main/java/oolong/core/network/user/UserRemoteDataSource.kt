@@ -1,11 +1,5 @@
 package oolong.core.network.user
 
-import oolong.client.api.models.protos.profile.ProfileRequest
-import oolong.client.api.models.protos.profile.ProfileRequestData
-import oolong.client.api.models.protos.profile.ProfileResponseData
-import oolong.client.api.models.protos.userPost.UserPostRequest
-import oolong.client.api.models.protos.userPost.UserPostRequestData
-import oolong.client.api.models.protos.userPost.UserPostResponseData
 import oolong.core.network.CommonParams
 import oolong.core.network.TiebaNetwork
 import oolong.core.network.TiebaProfile
@@ -13,6 +7,12 @@ import oolong.core.network.form.signedFormBody
 import oolong.core.network.form.signedWebQuery
 import oolong.core.network.identity.DeviceIdentity
 import oolong.core.network.protobuf.ProtobufBody
+import oolong.core.network.protos.profile.ProfileRequest
+import oolong.core.network.protos.profile.ProfileRequestData
+import oolong.core.network.protos.profile.ProfileResponseData
+import oolong.core.network.protos.userPost.UserPostRequest
+import oolong.core.network.protos.userPost.UserPostRequestData
+import oolong.core.network.protos.userPost.UserPostResponseData
 
 /** A user's profile and what they posted and follow, and following them. */
 class UserRemoteDataSource(
@@ -20,12 +20,13 @@ class UserRemoteDataSource(
     private val commonParams: CommonParams,
     private val device: DeviceIdentity,
 ) {
-    private val protoProfile = TiebaProfile.PROTO_12_52
-    private val formProfile = TiebaProfile.FORM_12_52
+    private val protoProfile = TiebaProfile.PROTO
+    private val formProfile = TiebaProfile.FORM
     private val service = network.service<UserService>(protoProfile)
     private val formService = network.service<UserFormService>(formProfile)
-    private val webProfile = TiebaProfile.WEB_12_52
+    private val webProfile = TiebaProfile.WEB
     private val blackListService = network.service<BlackListService>(webProfile)
+    private val likesService = network.service<LikesService>(webProfile)
 
     private val viewerUid: Long? get() = commonParams.session()?.uid?.toLongOrNull()
 
@@ -139,6 +140,15 @@ class UserRemoteDataSource(
     suspend fun blackList(page: Int): BlackListResponse =
         blackListService.page(commonParams.signedWebQuery(webProfile, listOf("pn" to page.toString(), "rn" to "30")))
 
+    /**
+     * Page [page] (from 1) of what the user liked, the latest first: the threads, or with
+     * [replies] the replies, each under its thread.
+     */
+    suspend fun likes(replies: Boolean, page: Int): LikesResponse.Data {
+        val params = listOf("tab_id" to if (replies) "2" else "1", "pn" to page.toString(), "rn" to "20")
+        return likesService.page(commonParams.signedWebQuery(webProfile, params, subapp = "hybrid")).data ?: LikesResponse.Data()
+    }
+
     /** Bars [uid] from following the user, interacting with their posts and messaging them, as each is true. */
     suspend fun setBlack(uid: Long, follow: Boolean, interact: Boolean, chat: Boolean) {
         fun flag(barred: Boolean) = if (barred) 1 else 0
@@ -162,8 +172,6 @@ class UserRemoteDataSource(
             "intro" to intro,
             "sex" to sex.toString(),
             "nick_name" to nickName,
-            "cam" to "",
-            "need_cam_decrypt" to "1",
             "need_keep_nickname_flag" to "0",
         )
         formService.modifyProfile(signedFormBody(params, withSig = false))

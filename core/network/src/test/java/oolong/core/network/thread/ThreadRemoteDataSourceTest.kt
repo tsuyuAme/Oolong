@@ -3,25 +3,27 @@ package oolong.core.network.thread
 import kotlinx.coroutines.test.runTest
 import mockwebserver3.MockResponse
 import okio.Buffer
-import oolong.client.api.models.protos.Error
-import oolong.client.api.models.protos.Page
-import oolong.client.api.models.protos.pbFloor.PbFloorRequest
-import oolong.client.api.models.protos.pbFloor.PbFloorRequestData
-import oolong.client.api.models.protos.pbFloor.PbFloorResponse
-import oolong.client.api.models.protos.pbFloor.PbFloorResponseData
-import oolong.client.api.models.protos.pbPage.AdParam
-import oolong.client.api.models.protos.pbPage.PbPageRequest
-import oolong.client.api.models.protos.pbPage.PbPageRequestData
-import oolong.client.api.models.protos.pbPage.PbPageResponse
-import oolong.client.api.models.protos.pbPage.PbPageResponseData
 import oolong.core.network.FakeDevice
 import oolong.core.network.TiebaProfile
 import oolong.core.network.TiebaServerException
+import oolong.core.network.protos.Error
+import oolong.core.network.protos.Page
+import oolong.core.network.protos.pbFloor.PbFloorRequest
+import oolong.core.network.protos.pbFloor.PbFloorRequestData
+import oolong.core.network.protos.pbFloor.PbFloorResponse
+import oolong.core.network.protos.pbFloor.PbFloorResponseData
+import oolong.core.network.protos.pbPage.AdParam
+import oolong.core.network.protos.pbPage.PbPageRequest
+import oolong.core.network.protos.pbPage.PbPageRequestData
+import oolong.core.network.protos.pbPage.PbPageResponse
+import oolong.core.network.protos.pbPage.PbPageResponseData
 import oolong.core.network.testing.FormServer
+import oolong.core.network.testing.assertProtobufParts
 import oolong.core.network.testing.assertSigned
 import oolong.core.network.testing.form
 import oolong.core.network.testing.multipartParts
 import oolong.core.network.testing.value
+import oolong.core.network.testing.withoutStatistics
 import org.junit.After
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -43,13 +45,11 @@ class ThreadRemoteDataSourceTest {
     private fun sentPageRequest(): PbPageRequestData {
         val request = server.takeRequest()
         assertEquals("/c/f/pb/page?cmd=302001&format=protobuf", request.target)
-        commonParams.headers(TiebaProfile.PROTO_22_10).forEach { (name, value) ->
+        commonParams.headers(TiebaProfile.PROTO).forEach { (name, value) ->
             assertEquals(value, request.headers[name], name)
         }
         val parts = multipartParts(request.headers["Content-Type"]!!, request.body!!)
-        assertEquals(listOf("stoken", "data"), parts.map { it.first })
-        assertEquals("stoken-value", parts[0].second.utf8())
-        return PbPageRequest.ADAPTER.decode(parts[1].second).data_!!
+        return PbPageRequest.ADAPTER.decode(assertProtobufParts(parts)).data_!!
     }
 
     @Test
@@ -59,7 +59,8 @@ class ThreadRemoteDataSourceTest {
         dataSource.page(threadId = 9_000, page = 2, forumId = 52)
 
         val expected = PbPageRequestData(
-            common = commonParams.protobuf(TiebaProfile.PROTO_22_10),
+            last = 0,
+            common = commonParams.protobuf(TiebaProfile.PROTO),
             kz = 9_000,
             pid = 0,
             pn = 2,
@@ -153,13 +154,14 @@ class ThreadRemoteDataSourceTest {
 
         val request = server.takeRequest()
         assertEquals("/c/f/pb/floor?cmd=302002&format=protobuf", request.target)
-        commonParams.headers(TiebaProfile.PROTO_22_10).forEach { (name, value) ->
+        commonParams.headers(TiebaProfile.PROTO).forEach { (name, value) ->
             assertEquals(value, request.headers[name], name)
         }
         val parts = multipartParts(request.headers["Content-Type"]!!, request.body!!)
-        assertEquals(listOf("data"), parts.map { it.first })
+        val message = assertProtobufParts(parts, loggedIn = false)
         val expected = PbFloorRequestData(
-            common = commonParams.protobuf(TiebaProfile.PROTO_22_10),
+            preview_spids = "",
+            common = commonParams.protobuf(TiebaProfile.PROTO),
             forum_id = 52,
             kz = 9_000,
             pid = 77,
@@ -172,7 +174,7 @@ class ThreadRemoteDataSourceTest {
             ori_ugc_type = 0,
             sort = 2,
         )
-        assertEquals(expected, PbFloorRequest.ADAPTER.decode(parts[0].second).data_)
+        assertEquals(expected, PbFloorRequest.ADAPTER.decode(message).data_)
         assertEquals(data, returned)
     }
 
@@ -189,8 +191,8 @@ class ThreadRemoteDataSourceTest {
         assertEquals("""[{"pid":"77","status":1,"tid":"9000"}]""", form.value("data"))
         assertEquals("stoken-value", form.value("stoken"))
         assertNull(form.value("tbs"))
-        val expected = commonParams.form(TiebaProfile.FORM_12_52) + ("data" to form.value("data")!!)
-        assertEquals(expected.sortedBy { it.first }, form.filter { it.first != "sign" })
+        val expected = commonParams.form(TiebaProfile.FORM) + ("data" to form.value("data")!!)
+        assertEquals(expected.sortedBy { it.first }, form.filter { it.first != "sign" }.withoutStatistics())
     }
 
     @Test

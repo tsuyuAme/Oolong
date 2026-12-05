@@ -57,9 +57,42 @@
     <string name="tip_jump_page">Page %1$d of %2$d</string>
     <string name="title_default">Oolong</string>
     <string name="title_my_collect">Saved</string>
+    <string name="title_my_likes">Likes</string>
+    <string name="title_offline_threads">Offline threads</string>
+    <string name="offline_empty">No offline threads</string>
+    <string name="offline_save">Save offline</string>
+    <string name="offline_saving">Saving offline</string>
+    <string name="offline_saved">Saved offline</string>
+    <string name="offline_save_all">Save all floors</string>
+    <string name="offline_save_author">Save the OP\'s floors only</string>
+    <string name="offline_update">Update offline copy</string>
+    <string name="offline_delete">Delete offline copy</string>
+    <string name="offline_unavailable">Not available offline</string>
+    <string name="offline_channel">Saving offline</string>
+    <string name="offline_state_saving_pages">Saving page %1$d of %2$d</string>
+    <string name="offline_state_failed">Not finished</string>
+    <string name="offline_state_gone">Removed from the forum</string>
+    <string name="offline_state_missing">%1$d pictures not saved</string>
+    <plurals name="offline_floors">
+        <item quantity="one">%1$d floor</item>
+        <item quantity="other">%1$d floors</item>
+    </plurals>
+    <string name="likes_tab_threads">Threads</string>
+    <string name="likes_tab_replies">Replies</string>
+    <string name="likes_reply_meta">%1$s · %2$s</string>
     <string name="title_at_me">Mentions</string>
     <string name="text_message_list_item_reply_my_thread">Replied to your thread: %1$s</string>
     <string name="title_reply_me">Replies</string>
+    <!-- The tabs of Messages -->
+    <string name="messages_tab_replies">Replies</string>
+    <string name="messages_tab_mentions">Mentions</string>
+    <string name="messages_tab_likes">Likes</string>
+    <plurals name="text_likes_me">
+        <item quantity="one">%1$d like · %2$s</item>
+        <item quantity="other">%1$d likes · %2$s</item>
+    </plurals>
+    <string name="text_liked_one">Liked this · %1$s</string>
+    <string name="text_liked_deleted">This was deleted</string>
     <string name="title_send_to_desktop">Add to home screen</string>
     <string name="toast_send_to_desktop_success">Shortcut requested</string>
     <string name="toast_send_to_desktop_failed">Couldn\'t create shortcut: %1$s</string>
@@ -224,6 +257,7 @@
     <string name="hint_reply">Reply to %1$s</string>
     <string name="tip_thread_store_update">Updated to #%1$s</string>
     <string name="title_switch_list_single">Switch to single column</string>
+    <string name="title_switch_list_grid">Switch to two columns</string>
     <string name="text_load_failed">Couldn\'t load</string>
     <string name="title_search_forum">Forums</string>
     <string name="title_search_thread">Threads</string>
@@ -245,6 +279,7 @@
     </plurals>
     <string name="title_oksign_finish">Check-in complete</string>
     <string name="sign_done_chip">Done</string>
+    <string name="sign_progress">%1$d of %2$d</string>
     <string name="title_oksign_fail">Couldn\'t check in</string>
     <string name="text_login_first">Sign in to check in</string>
     <string name="title_history_today">Today</string>
@@ -383,6 +418,8 @@
     <string name="usage_webview_location_permission">Used to share your location with this web page.</string>
     <string name="relative_date_today">Today %1$s</string>
     <string name="relative_date_yesterday">Yesterday %1$s</string>
+    <string name="replied_time">Replied %1$s</string>
+    <string name="replied_time_after_number">Replied %1$s</string>
     <string name="title_activity_edit_profile">Edit profile</string>
     <string name="button_save_profile">Save</string>
     <string name="title_username">Username</string>
@@ -402,7 +439,7 @@
     <string name="toast_feature_unavailable">Not supported yet</string>
     <string name="desc_permission_post_notifications">Used for message notifications and check-in progress</string>
     <string name="source_code">Source code</string>
-    <string name="title_settings_more">Other</string>
+    <string name="title_settings_more">General</string>
     <string name="title_settings_post">Posting</string>
     <string name="title_login">Sign in</string>
     <string name="title_link_opening">Open links with</string>
@@ -419,6 +456,7 @@
     <string name="tip_tieba_links">Open tieba.baidu.com links tapped in your browser or other apps directly in Oolong. Managed in system settings.</string>
     <string name="settings_group_links">Links</string>
     <string name="settings_group_storage">Storage</string>
+    <string name="settings_group_home_screen">Home screen</string>
     <string name="settings_group_theme">Theme</string>
     <string name="settings_group_text_and_icon">Text and icons</string>
     <string name="settings_group_effects">Effects</string>
@@ -729,6 +767,7 @@
     <string name="block_reason_keyword">keyword “%1$s”</string>
     <string name="block_reason_regex">regex “%1$s”</string>
     <string name="settings_block_video">Hide video threads</string>
+    <string name="settings_block_activity">Hide official event threads</string>
     <string name="btn_full_screen">Full screen</string>
     <string name="btn_play">Play</string>
     <string name="title_sub_posts">Comments on #%d</string>
@@ -745,6 +784,8 @@
     <string name="reply_notice_dismiss">Don\'t show again</string>
     <string name="reply_official_client">Official app</string>
     <string name="reply_copied_for_official">Copied. You can paste it in the official app.</string>
+    <string name="reply_verify">Verify</string>
+    <string name="title_captcha">Verification</string>
     <string name="reply_error_verification">Complete verification to send. Your text has been kept.</string>
     <string name="reply_error_upload">Couldn\'t upload image: %1$s</string>
     <string name="reply_error_send">Couldn\'t send: %1$s</string>
@@ -979,6 +1020,8 @@
     <string name="crash_kind_freeze">App not responding</string>
     <string name="crash_kind_native">Native crash</string>
     <string name="title_dialog_crashed">The app closed unexpectedly</string>
+    <string name="title_dialog_import_restored">Data before the import restored</string>
+    <string name="message_dialog_import_restored">The data imported from Tieba Lite kept the app from opening, so the data from before the import has been put back.</string>
     <string name="message_dialog_crashed">A crash log is kept on this device. You can attach it when reporting the problem.</string>
     <string name="button_view_crash_log">View</string>
     <string name="message_dialog_crashed_send">A crash log is kept on this device. Sending it to the developer helps fix the problem; it holds no account details.</string>
@@ -991,6 +1034,16 @@
     <string name="title_send_crash_log">Send to the developer</string>
     <string name="toast_crash_log_sent">Sent</string>
     <string name="toast_crash_log_send_failed">Couldn\'t send; it will be tried again at the next start</string>
+    <string name="title_error_records">Error records</string>
+    <string name="error_records_empty">No errors recorded</string>
+    <string name="title_dialog_clear_error_records">Clear all error records?</string>
+    <string name="button_error_details">Details</string>
+    <string name="title_error_details">Error details</string>
+    <string name="toast_error_send_failed">Couldn\'t send</string>
+    <plurals name="error_record_times">
+        <item quantity="one">%1$s · %2$d time</item>
+        <item quantity="other">%1$s · %2$d times</item>
+    </plurals>
     <string name="settings_group_auto_sign_conditions">Running on time</string>
     <string name="value_allowed">Allowed</string>
     <string name="value_not_allowed">Not allowed</string>
@@ -1034,4 +1087,50 @@
         <item quantity="one">%d thread with new replies</item>
         <item quantity="other">%d threads with new replies</item>
     </plurals>
+    <string name="appwidget_topics_description">What Tieba is talking about</string>
+    <string name="appwidget_ranking_description">The most read threads of the last day</string>
+    <string name="appwidget_ranking_note">Most read · last day</string>
+    <string name="appwidget_forum_name">Forum</string>
+    <string name="appwidget_forum_description">One forum\'s latest, hot or featured threads</string>
+    <string name="appwidget_sign">Sign in</string>
+    <string name="appwidget_signing">Signing in</string>
+    <string name="appwidget_level">Lv.%1$d</string>
+    <string name="appwidget_replies">%1$s replies</string>
+    <string name="appwidget_forums_name">Your forums</string>
+    <string name="appwidget_forums_description">The forums you follow or visited lately</string>
+    <string name="appwidget_forum_title">%1$s</string>
+    <string name="appwidget_load_failed">Couldn\'t load. Tap to retry</string>
+    <string name="appwidget_pick_forum">Tap to choose a forum</string>
+    <string name="appwidget_login">Log in to see your forums</string>
+    <string name="appwidget_no_forums">No forums visited yet</string>
+    <string name="appwidget_setup_shows">Shows</string>
+    <string name="title_widgets">Home screen widgets</string>
+    <string name="button_go_to_settings">Open settings</string>
+    <string name="title_home_screen_permission">Allow home screen shortcuts</string>
+    <string name="message_home_screen_permission">Turn on Home screen shortcuts in the system\'s app permissions to put widgets and shortcuts on the home screen.</string>
+    <string name="widgets_placed">On the home screen</string>
+    <string name="widgets_add">Add to home screen</string>
+    <string name="widgets_pin_unsupported">This launcher doesn\'t let apps add widgets; touch and hold an empty spot on the home screen to add one</string>
+    <string name="appwidget_setup_forum">Forum</string>
+    <string name="appwidget_setup_add">Add</string>
+    <string name="appwidget_setup_done">Done</string>
+    <string name="appwidget_member_count">%1$s members</string>
+    <string name="appwidget_source_followed_note">Pinned forums first</string>
+    <string name="appwidget_source_visited_note">Most recently opened first</string>
+    <string name="appwidget_setup_forums">Forums to show</string>
+    <string name="appwidget_source_followed">Followed forums</string>
+    <string name="appwidget_source_visited">Recently visited</string>
+    <string name="appwidget_setup_search">Search forums</string>
+    <string name="appwidget_mix_name">Topics and forums</string>
+    <string name="appwidget_mix_description">Hot topics and the forums you go to</string>
+    <string name="assistant_display_description">Read hot topics, search and read threads, open them in Oolong</string>
+    <string name="shortcut_back">Back</string>
+    <string name="shortcut_refresh">Refresh</string>
+    <string name="shortcut_next_item">Next item</string>
+    <string name="shortcut_previous_item">Previous item</string>
+    <string name="shortcut_page_down">Page down</string>
+    <string name="shortcut_page_up">Page up</string>
+    <string name="shortcut_send_reply">Send reply</string>
+    <string name="menu_open_in_new_window">Open in new window</string>
+    <string name="menu_open_in_new_window_short">New window</string>
 </resources>
