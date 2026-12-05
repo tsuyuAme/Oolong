@@ -109,18 +109,8 @@ fun PersonalizedScreen(
     val list = state.list
     val refreshing = list.refresh == LoadStatus.Loading
     val error = (list.refresh as? LoadStatus.Error)?.error
-    val lazyListState = rememberLazyListState()
-
     val lastRefresh = state.lastRefresh
-    // The new threads arrive in front of the one in view, which the list would otherwise keep in
-    // place; they come into view in the frame they arrive instead
     var scrolledFor by remember { mutableIntStateOf(0) }
-    SideEffect {
-        if (lastRefresh != null && !lastRefresh.failed && lastRefresh.id != scrolledFor) {
-            scrolledFor = lastRefresh.id
-            lazyListState.requestScrollToItem(0)
-        }
-    }
     val result = lastRefresh?.let {
         when {
             it.failed -> stringResource(R.string.toast_feed_refresh_failed)
@@ -136,6 +126,17 @@ fun PersonalizedScreen(
         onReload = onRefresh,
         errorScreen = { ErrorScreen(error = error) },
     ) {
+        // Kept with the list, not past it: a list state left behind by its list still holds the
+        // items it prefetched, and scrolling it then reaches for a layout that is gone
+        val lazyListState = rememberLazyListState()
+        // The new threads arrive in front of the one in view, which the list would otherwise keep
+        // in place; they come into view in the frame they arrive instead
+        SideEffect {
+            if (lastRefresh != null && !lastRefresh.failed && lastRefresh.id != scrolledFor) {
+                scrolledFor = lastRefresh.id
+                lazyListState.requestScrollToItem(0)
+            }
+        }
         LoadMoreEffect(lazyListState, enabled = list.hasMore && list.append == LoadStatus.Idle, onLoadMore = onLoadMore)
         PullRefresh(
             refreshing = refreshing,

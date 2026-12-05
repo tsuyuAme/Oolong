@@ -121,9 +121,9 @@ class ForumRepository @Inject constructor(
      * A page of [tab]'s threads from [cursor], as the forum page asks for them. [forumId] may be 0
      * until frs/page has returned it.
      *
-     * @param opening whether the forum page is opening: its first page then comes as the official
-     *   client's does as it opens, twice at once and for the tab the forum picks, which is then
-     *   asked for again only if it isn't [tab]
+     * @param opening whether the forum page is opening: its first page then comes twice at once,
+     *   for the tab the forum picks, and for the latest threads in [sortType] when that isn't the
+     *   default; another tab is then asked for again
      * @param goodClassId the class of good threads to list, 0 for all of them
      */
     suspend fun threads(
@@ -141,7 +141,7 @@ class ForumRepository @Inject constructor(
         when (cursor) {
             is ForumCursor.FrsPage -> {
                 if (cursor.page == 1 && opening) {
-                    val opened = open(forumName, onForum)
+                    val opened = open(forumName, if (tab == ForumTab.Latest) sortType else ForumSort.REPLY_TIME, onForum)
                     // Its own tab in its own order, as this one asks
                     if (opened.tabId == frsTab?.id && (tab != ForumTab.Latest || opened.sortType == sortType)) {
                         return@withContext opened.page
@@ -199,17 +199,21 @@ class ForumRepository @Inject constructor(
     }
 
     /**
-     * The forum's page as it opens, on the tab and in the order the forum picks. The forum itself
-     * goes to [onForum] as soon as the quick answer has it, ahead of the threads.
+     * The forum's page as it opens, on the tab the forum picks, in [sortType] if it isn't the
+     * default and otherwise in the forum's own order. The forum itself goes to [onForum] as soon as
+     * the quick answer has it, ahead of the threads.
      */
-    private suspend fun open(forumName: String, onForum: (ForumDetail) -> Unit): Opened = coroutineScope {
+    private suspend fun open(forumName: String, sortType: Int, onForum: (ForumDetail) -> Unit): Opened = coroutineScope {
         // As the official client opens a forum: quickly with the pinned threads, and in full,
         // which leaves them out; neither names a tab, so the forum opens on its own
         val quick = async {
             runCatching { remote.page(forumName, 0, null, 1, 1, -1, firstGet = FirstGet.Less) }.getOrNull()
                 ?.also { less -> less.toForumDetail()?.let(onForum) }
         }
-        val full = async { remote.page(forumName, 0, null, 1, 1, -1, firstGet = FirstGet.Normal) }
+        // The official client opens in the forum's order even when the user last picked another,
+        // and only later pages follow the pick; asking for it here has the first page follow it too
+        val sort = if (sortType == ForumSort.REPLY_TIME) -1 else sortType
+        val full = async { remote.page(forumName, 0, null, 1, 1, sort, firstGet = FirstGet.Normal) }
         val data = full.await()
         val less = quick.await()
         less?.let { recent.keep(RecentResponses.ForumPage, it.encode()) }

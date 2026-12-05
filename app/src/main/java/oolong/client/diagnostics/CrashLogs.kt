@@ -30,12 +30,17 @@ object CrashLogs {
     @Volatile
     var page: String? = null
 
-    /** Records uncaught exceptions before the default handler takes the process down. */
-    fun install(context: Context) {
-        val app = context.applicationContext
+    /**
+     * Records uncaught exceptions before the default handler takes the process down, and tells
+     * [onCrash]. [context] may be the application's base context, so that crashes are kept from
+     * the very start of the process.
+     */
+    fun install(context: Context, onCrash: () -> Unit = {}) {
+        val app = context.applicationContext ?: context
         val previous = Thread.getDefaultUncaughtExceptionHandler()
         Thread.setDefaultUncaughtExceptionHandler { thread, error ->
             runCatching { record(app, thread, error) }
+            runCatching { onCrash() }
             previous?.uncaughtException(thread, error)
         }
     }
@@ -43,7 +48,7 @@ object CrashLogs {
     /** Keeps [error], thrown on [thread] and not caught, as a crash at [time]. */
     internal fun record(context: Context, thread: Thread, error: Throwable, time: Long = System.currentTimeMillis()) {
         val trace = StringWriter().also { error.printStackTrace(PrintWriter(it)) }.toString()
-        write(context, Kind.Crash, time, "Thread: ${thread.name}", trace)
+        write(context, Kind.Crash, time, "Thread: ${thread.name}", trace + StuckLayout.describe(error).orEmpty())
     }
 
     /** Takes in how the process last ended, when that was a freeze or a native crash. */

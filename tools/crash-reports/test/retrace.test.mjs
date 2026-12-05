@@ -91,3 +91,14 @@ test("treats an object's own property names as method names", async () => {
     const { text } = await retrace("java.lang.Error\n\tat qy.constructor(SourceFile:1)", (name) => classes.get(name));
     assert.match(text, /\.constructor\(/);
 });
+
+test("names the classes a note after the trace lists, without taking them for exceptions", async () => {
+    const lookup = (name) => (name === "a.b" ? { n: "oolong.client.ui.Foo", m: Object.create(null) } : null);
+    const note = "java.lang.IllegalStateException: x\n\tat c.d(SourceFile:1)\nLayout nodes not idle: 1\n  depth 3: Measuring (0)\n    Layout class: a.b policy\n    Layout class: z.y";
+    const { text, exceptions } = await retrace(note, lookup);
+    assert.match(text, /^ {4}Layout class: oolong\.client\.ui\.Foo policy$/m);
+    assert.match(text, /^ {4}Layout class: z\.y$/m);
+    assert.equal(exceptions.length, 1);
+    const wanted = await wantedKeys(note);
+    assert.ok(wanted.includes("a.b") && wanted.includes("z.y"));
+});

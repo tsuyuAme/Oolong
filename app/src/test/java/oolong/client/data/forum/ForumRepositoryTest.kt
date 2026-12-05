@@ -175,6 +175,18 @@ class ForumRepositoryTest {
     }
 
     @Test
+    fun `a forum opens in the order picked for it without asking again`() = runTest {
+        coEvery { remote.page(any(), any(), any(), any(), any(), any(), any(), any(), any(), any()) } returns
+            frsPage(hasMore = false).copy(page_data_tab_id = 503, sort_type = ForumSort.POST_TIME)
+
+        repository.threads("吧名", 0, ForumTab.Latest, ForumCursor.FrsPage(1), sortType = ForumSort.POST_TIME, opening = true)
+
+        coVerify(exactly = 1) { remote.page("吧名", 0, null, 1, 1, -1, 0, FirstGet.Less, any(), any()) }
+        coVerify(exactly = 1) { remote.page("吧名", 0, null, 1, 1, ForumSort.POST_TIME, 0, FirstGet.Normal, any(), any()) }
+        coVerify(exactly = 2) { remote.page(any(), any(), any(), any(), any(), any(), any(), any(), any(), any()) }
+    }
+
+    @Test
     fun `a forum that opens on another tab is asked for this one as switching to it would`() = runTest {
         coEvery { remote.page(any(), any(), null, any(), any(), any(), any(), any(), any(), any()) } returns
             frsPage(hasMore = false).copy(page_data_tab_id = 1)
