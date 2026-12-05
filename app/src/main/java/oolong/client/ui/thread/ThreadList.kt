@@ -10,7 +10,6 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -87,7 +86,6 @@ import oolong.client.ui.designsystem.LocalPressedByGlass
 import oolong.client.ui.designsystem.MyLazyColumn
 import oolong.client.ui.designsystem.PullRefresh
 import oolong.client.ui.designsystem.Refocus
-import oolong.client.ui.designsystem.SegmentedControl
 import oolong.client.ui.designsystem.ToggleIcon
 import oolong.client.ui.designsystem.WavyLoader
 import oolong.client.ui.designsystem.floatingGlass
@@ -338,26 +336,54 @@ internal fun ThreadHeader(
                 color = ExtendedTheme.colors.text,
             )
             Spacer(modifier = Modifier.weight(1f))
-            // Controls, so their text grows only as far as the bars' does, leaving the count its room
+            // Same two icon buttons as the top bar when scrolled: 只看楼主, then 倒序
             CapTextScale {
+                SeeLzSwitch(
+                    seeLz = state.query.seeLz,
+                    onEvent = onEvent,
+                    modifier = Modifier.padding(end = 6.dp),
+                )
                 SortSwitch(
                     newestFirst = state.query.sort == ThreadSort.NewestFirst,
                     onEvent = onEvent,
-                    modifier = Modifier.padding(end = 8.dp),
-                )
-                SegmentedControl(
-                    options = persistentListOf(stringResource(R.string.text_all), stringResource(R.string.title_see_lz)),
-                    selected = if (state.query.seeLz) 1 else 0,
-                    onSelect = { onEvent(ThreadEvent.SetSeeLz(it == 1)) },
-                    // Both options as wide as the wider one
-                    modifier = Modifier.width(IntrinsicSize.Max),
                 )
             }
         }
     }
 }
 
-/** The header's newest-first switch: as tall as the switch beside it, its track darker while on. */
+/** Header 只看楼主: same icon language as the scrolled top-bar switch, slightly smaller. */
+@Composable
+private fun SeeLzSwitch(seeLz: Boolean, onEvent: (ThreadEvent) -> Unit, modifier: Modifier = Modifier) {
+    val colors = ExtendedTheme.colors
+    val track by animateColorAsState(if (seeLz) colors.text.copy(alpha = 0.12f) else colors.chip, Motion.snap(), label = "lzTrack")
+    FilterSwitch(
+        checked = seeLz,
+        label = stringResource(R.string.title_see_lz),
+        notice = stringResource(if (seeLz) R.string.toast_all_posts else R.string.title_see_lz),
+        onToggle = { onEvent(ThreadEvent.SetSeeLz(!seeLz)) },
+        modifier = modifier
+            .size(HeaderSwitchSize)
+            .background(track, CircleShape),
+    ) {
+        Box(contentAlignment = Alignment.Center) {
+            ToggleIcon(
+                checked = seeLz,
+                on = LzIcon.BoxFill,
+                off = LzIcon.Box,
+                contentDescription = null,
+                tint = if (seeLz) colors.text else colors.textSecondary,
+            )
+            Icon(
+                LzIcon.Letters,
+                contentDescription = null,
+                tint = if (seeLz) colors.text else colors.textSecondary,
+            )
+        }
+    }
+}
+
+/** Header 倒序: same size as [SeeLzSwitch]. */
 @Composable
 private fun SortSwitch(newestFirst: Boolean, onEvent: (ThreadEvent) -> Unit, modifier: Modifier = Modifier) {
     val colors = ExtendedTheme.colors
@@ -368,14 +394,14 @@ private fun SortSwitch(newestFirst: Boolean, onEvent: (ThreadEvent) -> Unit, mod
         notice = stringResource(if (newestFirst) R.string.toast_oldest_first else R.string.toast_newest_first),
         onToggle = { onEvent(ThreadEvent.ToggleSort) },
         modifier = modifier
-            .size(SortSwitchSize)
+            .size(HeaderSwitchSize)
             .background(track, CircleShape),
     ) {
         SortIcon(flipped = newestFirst, tint = if (newestFirst) colors.text else colors.textSecondary)
     }
 }
 
-private val SortSwitchSize = 38.dp
+private val HeaderSwitchSize = 28.dp
 
 @Composable
 private fun LoadPreviousButton(loading: Boolean, onEvent: (ThreadEvent) -> Unit) {
@@ -513,6 +539,21 @@ internal fun ThreadFilterSwitches(
         val pill = if (colors.background.alpha < 1f) colors.sheet else colors.background
         // Their glass answers presses on them as one piece
         CompositionLocalProvider(LocalPressedByGlass provides true) {
+            // Order matches the list header: 只看楼主, then 倒序
+            BarSwitch(
+                checked = seeLz,
+                enabled = visible,
+                label = stringResource(R.string.title_see_lz),
+                notice = stringResource(if (seeLz) R.string.toast_all_posts else R.string.title_see_lz),
+                onToggle = { onEvent(ThreadEvent.SetSeeLz(!seeLz)) },
+            ) { on ->
+                val boxTint by animateColorAsState(if (on) pill else colors.textSecondary, Motion.snap(), label = "lzBox")
+                val lettersTint by animateColorAsState(if (on) colors.text else colors.textSecondary, Motion.snap(), label = "lzLetters")
+                Box(contentAlignment = Alignment.Center) {
+                    ToggleIcon(checked = on, on = LzIcon.BoxFill, off = LzIcon.Box, contentDescription = null, tint = boxTint)
+                    Icon(LzIcon.Letters, contentDescription = null, tint = lettersTint)
+                }
+            }
             BarSwitch(
                 checked = newestFirst,
                 enabled = visible,
@@ -522,21 +563,6 @@ internal fun ThreadFilterSwitches(
             ) { on ->
                 val sortTint by animateColorAsState(if (on) pill else colors.textSecondary, Motion.snap(), label = "sortTint")
                 SortIcon(flipped = on, tint = sortTint)
-            }
-            BarSwitch(
-                checked = seeLz,
-                enabled = visible,
-                label = stringResource(R.string.title_see_lz),
-                notice = stringResource(if (seeLz) R.string.toast_all_posts else R.string.title_see_lz),
-                onToggle = { onEvent(ThreadEvent.SetSeeLz(!seeLz)) },
-            ) { on ->
-                // The icon turns with the round behind it, rather than flipping before it has faded in
-                val boxTint by animateColorAsState(if (on) pill else colors.textSecondary, Motion.snap(), label = "lzBox")
-                val lettersTint by animateColorAsState(if (on) colors.text else colors.textSecondary, Motion.snap(), label = "lzLetters")
-                Box(contentAlignment = Alignment.Center) {
-                    ToggleIcon(checked = on, on = LzIcon.BoxFill, off = LzIcon.Box, contentDescription = null, tint = boxTint)
-                    Icon(LzIcon.Letters, contentDescription = null, tint = lettersTint)
-                }
             }
         }
     }

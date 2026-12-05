@@ -89,8 +89,8 @@ data class PersonalizedState(
 )
 
 /**
- * Recommended threads, loaded the first time the tab shows. Like a feed, refreshing puts the new
- * threads in front of those already loaded.
+ * Recommended threads, loaded the first time the tab shows. A pull-to-refresh replaces the list;
+ * further pages load more below it.
  */
 @HiltViewModel
 class PersonalizedViewModel @Inject constructor(
@@ -111,6 +111,10 @@ class PersonalizedViewModel @Inject constructor(
 
     /** Whether the list last loaded has been looked for, which is done once, before the first load. */
     private var keptTried = false
+
+    /** List scroll, so leaving the tab and coming back does not jump to the top. */
+    var scrollIndex: Int = 0
+    var scrollOffset: Int = 0
 
     private data class Local(
         val disliked: Set<Long> = emptySet(),
@@ -186,7 +190,7 @@ class PersonalizedViewModel @Inject constructor(
             initialKey = 1,
             itemKey = { item: RecommendedThread -> item.thread.id },
             normalize = { it.copy(thread = Threads(it.thread)) },
-            refreshMode = RefreshMode.Prepend,
+            refreshMode = RefreshMode.Replace,
         ) { page ->
             val loaded = pager.value?.state?.value?.items.orEmpty()
             // Without loading anew as the app opens, the list shows as it was last loaded
@@ -213,10 +217,13 @@ class PersonalizedViewModel @Inject constructor(
         val count = threads.distinctBy { it.thread.id }.count { it.thread.id !in loadedIds }
         local.update {
             it.copy(
-                seenFrom = loaded.first().thread.id,
+                // Replace mode: no "seen from here" divider; the whole list is new
+                seenFrom = null,
                 lastRefresh = FeedRefresh(count, (it.lastRefresh?.id ?: 0) + 1),
             )
         }
+        scrollIndex = 0
+        scrollOffset = 0
     }
 
     private fun onRefreshFailed() {

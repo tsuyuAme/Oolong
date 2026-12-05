@@ -26,6 +26,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.ExperimentalMaterialApi
 import androidx.compose.material.MaterialTheme
 import androidx.compose.material.Text
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
@@ -78,6 +79,18 @@ fun PersonalizedPage(
     LaunchedEffect(Unit) { viewModel.open() }
     OnTabReselected("personalized") { viewModel.refresh() }
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val lazyListState = rememberLazyListState(
+        initialFirstVisibleItemIndex = viewModel.scrollIndex,
+        initialFirstVisibleItemScrollOffset = viewModel.scrollOffset,
+    )
+    LaunchedEffect(lazyListState) {
+        snapshotFlow {
+            lazyListState.firstVisibleItemIndex to lazyListState.firstVisibleItemScrollOffset
+        }.collect { (index, offset) ->
+            viewModel.scrollIndex = index
+            viewModel.scrollOffset = offset
+        }
+    }
     PersonalizedScreen(
         state = state,
         events = rememberFeedThreadEvents(onAgree = viewModel::agree),
@@ -87,6 +100,7 @@ fun PersonalizedPage(
         onDislike = viewModel::dislike,
         onUndoDislike = viewModel::undoDislike,
         contentPadding = contentPadding,
+        listState = lazyListState,
     )
 }
 
@@ -105,6 +119,7 @@ fun PersonalizedScreen(
     onUndoDislike: (threadId: Long) -> Unit = {},
     onRefreshShown: (id: Int) -> Unit = {},
     contentPadding: PaddingValues = PaddingValues(0.dp),
+    listState: LazyListState = rememberLazyListState(),
 ) {
     val list = state.list
     val refreshing = list.refresh == LoadStatus.Loading
@@ -128,9 +143,8 @@ fun PersonalizedScreen(
     ) {
         // Kept with the list, not past it: a list state left behind by its list still holds the
         // items it prefetched, and scrolling it then reaches for a layout that is gone
-        val lazyListState = rememberLazyListState()
-        // The new threads arrive in front of the one in view, which the list would otherwise keep
-        // in place; they come into view in the frame they arrive instead
+        val lazyListState = listState
+        // After a replace-style refresh, jump to the top once
         SideEffect {
             if (lastRefresh != null && !lastRefresh.failed && lastRefresh.id != scrolledFor) {
                 scrolledFor = lastRefresh.id
