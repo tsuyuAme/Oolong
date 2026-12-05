@@ -33,7 +33,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
@@ -79,18 +78,6 @@ fun PersonalizedPage(
     LaunchedEffect(Unit) { viewModel.open() }
     OnTabReselected("personalized") { viewModel.refresh() }
     val state by viewModel.state.collectAsStateWithLifecycle()
-    val lazyListState = rememberLazyListState(
-        initialFirstVisibleItemIndex = viewModel.scrollIndex,
-        initialFirstVisibleItemScrollOffset = viewModel.scrollOffset,
-    )
-    LaunchedEffect(lazyListState) {
-        snapshotFlow {
-            lazyListState.firstVisibleItemIndex to lazyListState.firstVisibleItemScrollOffset
-        }.collect { (index, offset) ->
-            viewModel.scrollIndex = index
-            viewModel.scrollOffset = offset
-        }
-    }
     PersonalizedScreen(
         state = state,
         events = rememberFeedThreadEvents(onAgree = viewModel::agree),
@@ -100,7 +87,6 @@ fun PersonalizedPage(
         onDislike = viewModel::dislike,
         onUndoDislike = viewModel::undoDislike,
         contentPadding = contentPadding,
-        listState = lazyListState,
     )
 }
 
@@ -119,16 +105,10 @@ fun PersonalizedScreen(
     onUndoDislike: (threadId: Long) -> Unit = {},
     onRefreshShown: (id: Int) -> Unit = {},
     contentPadding: PaddingValues = PaddingValues(0.dp),
-    listState: LazyListState = rememberLazyListState(),
 ) {
     val list = state.list
     val refreshing = list.refresh == LoadStatus.Loading
     val error = (list.refresh as? LoadStatus.Error)?.error
-<<<<<<< HEAD:app/src/main/java/oolong/client/ui/page/main/explore/personalized/PersonalizedPage.kt
-    val lazyListState = listState
-
-=======
->>>>>>> 7dcef29572b000046229ba71c068878cfc817222:app/src/main/java/oolong/client/ui/main/explore/personalized/PersonalizedPage.kt
     val lastRefresh = state.lastRefresh
     var scrolledFor by remember { mutableIntStateOf(0) }
     val result = lastRefresh?.let {

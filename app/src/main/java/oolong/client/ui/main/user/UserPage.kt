@@ -550,53 +550,6 @@ fun UserScreen(
                                     modifier = Modifier.weight(1f).fillMaxHeight(),
                                 )
                             }
-<<<<<<< HEAD:app/src/main/java/oolong/client/ui/page/main/user/UserPage.kt
-                            .padding(horizontal = 16.dp, vertical = 16.dp),
-                        userName = account.nameShow ?: account.name,
-                        userIntro = account.intro ?: stringResource(id = R.string.tip_no_intro),
-                        avatar = StringUtil.getAvatarUrl(account.portrait),
-                    )
-                    StatCard(
-                        account = account,
-                        onOpenFollows = { fans ->
-                            navigator.navigate(UserFollowsKey(account.uid.toLong(), fans, account.nameShow ?: account.name))
-                        },
-                        onOpenPosts = {
-                            // initialTab = 1 → 回帖页签
-                            navigator.navigate(UserProfileKey(account.uid.toLong(), initialTab = 1))
-                        },
-                        modifier = StatsPadding,
-                    )
-                } else if (isLoading) {
-                    InfoCard(
-                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 16.dp),
-                        isPlaceholder = true,
-                    )
-                    StatCardPlaceholder(modifier = StatsPadding)
-                } else {
-                    LoginTipCard(
-                        onLogin = { navigator.navigate(LoginKey) },
-                        modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 24.dp),
-                    )
-                }
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(IntrinsicSize.Min)
-                        .padding(start = 16.dp, end = 16.dp, bottom = 12.dp),
-                ) {
-                    if (account != null) {
-                        EntryBlock(
-                            icon = ImageVector.vectorResource(id = R.drawable.ic_me_collect),
-                            text = stringResource(id = R.string.title_my_collect),
-                            detail = storedWithReplies.takeIf { it > 0 }?.let {
-                                pluralStringResource(id = R.plurals.stored_with_replies, count = it, it)
-                            },
-                            onClick = { navigator.navigate(ThreadStoreKey) },
-                            modifier = Modifier.weight(1f).fillMaxHeight(),
-                        )
-=======
                             EntryBlock(
                                 icon = ImageVector.vectorResource(id = R.drawable.ic_me_history),
                                 text = stringResource(id = R.string.title_history),
@@ -605,7 +558,6 @@ fun UserScreen(
                                 modifier = Modifier.weight(1f).fillMaxHeight(),
                             )
                         }
->>>>>>> 7dcef29572b000046229ba71c068878cfc817222:app/src/main/java/oolong/client/ui/main/user/UserPage.kt
                     }
                 }
                 Reveal(Unit.takeIf { account != null }) {

@@ -125,11 +125,7 @@ fun UserProfilePage(
                     showActionBtn = state.loggedIn,
                     disableButton = state.following,
                     isSelf = state.isSelf,
-<<<<<<< HEAD:app/src/main/java/oolong/client/ui/page/user/UserProfilePage.kt
-                    initialTab = key.initialTab,
-=======
                     openAt = key.tab,
->>>>>>> 7dcef29572b000046229ba71c068878cfc817222:app/src/main/java/oolong/client/ui/user/UserProfilePage.kt
                     onBack = { navigator.navigateUp() },
                     onFollow = viewModel::toggleFollow,
                     onUnfollow = viewModel::toggleFollow,
@@ -178,12 +174,8 @@ private fun UserProfileContent(
     showActionBtn: Boolean,
     disableButton: Boolean,
     isSelf: Boolean,
-<<<<<<< HEAD:app/src/main/java/oolong/client/ui/page/user/UserProfilePage.kt
-    initialTab: Int = 0,
-=======
     /** The list shown first. */
     openAt: UserTab,
->>>>>>> 7dcef29572b000046229ba71c068878cfc817222:app/src/main/java/oolong/client/ui/user/UserProfilePage.kt
     onBack: () -> Unit,
     onFollow: () -> Unit,
     onUnfollow: () -> Unit,
@@ -202,11 +194,7 @@ private fun UserProfileContent(
                 showActionBtn = showActionBtn,
                 disableButton = disableButton,
                 isSelf = isSelf,
-<<<<<<< HEAD:app/src/main/java/oolong/client/ui/page/user/UserProfilePage.kt
-                initialTab = initialTab,
-=======
                 openAt = openAt,
->>>>>>> 7dcef29572b000046229ba71c068878cfc817222:app/src/main/java/oolong/client/ui/user/UserProfilePage.kt
                 onBack = onBack,
                 onFollow = onFollow,
                 onUnfollow = onUnfollow,
@@ -222,11 +210,7 @@ private fun UserProfileContent(
                 showActionBtn = showActionBtn,
                 disableButton = disableButton,
                 isSelf = isSelf,
-<<<<<<< HEAD:app/src/main/java/oolong/client/ui/page/user/UserProfilePage.kt
-                initialTab = initialTab,
-=======
                 openAt = openAt,
->>>>>>> 7dcef29572b000046229ba71c068878cfc817222:app/src/main/java/oolong/client/ui/user/UserProfilePage.kt
                 onBack = onBack,
                 onFollow = onFollow,
                 onUnfollow = onUnfollow,
@@ -345,12 +329,8 @@ private fun UserProfileContentNormal(
     showActionBtn: Boolean,
     disableButton: Boolean,
     isSelf: Boolean,
-<<<<<<< HEAD:app/src/main/java/oolong/client/ui/page/user/UserProfilePage.kt
-    initialTab: Int = 0,
-=======
     /** The list shown first. */
     openAt: UserTab,
->>>>>>> 7dcef29572b000046229ba71c068878cfc817222:app/src/main/java/oolong/client/ui/user/UserProfilePage.kt
     onBack: () -> Unit,
     onFollow: () -> Unit,
     onUnfollow: () -> Unit,
@@ -363,12 +343,7 @@ private fun UserProfileContentNormal(
 ) {
     val context = LocalContext.current
     val pages = rememberProfilePages(isSelf, listContent)
-<<<<<<< HEAD:app/src/main/java/oolong/client/ui/page/user/UserProfilePage.kt
-    val startPage = remember(pages, initialTab) { initialTab.coerceIn(0, (pages.size - 1).coerceAtLeast(0)) }
-    val pagerState = rememberPagerState(initialPage = startPage) { pages.size }
-=======
     val pagerState = rememberPagerState(initialPage = pages.indexOfFirst { it.tab == openAt }.coerceAtLeast(0)) { pages.size }
->>>>>>> 7dcef29572b000046229ba71c068878cfc817222:app/src/main/java/oolong/client/ui/user/UserProfilePage.kt
     val pageScroll = rememberPageScrollState()
     val header = rememberSharedHeaderState(pageScroll)
     // Once the header has gone, the bar's row follows the scroll away and back; the tabs stay
@@ -455,12 +430,8 @@ private fun UserProfileContentExpanded(
     showActionBtn: Boolean,
     disableButton: Boolean,
     isSelf: Boolean,
-<<<<<<< HEAD:app/src/main/java/oolong/client/ui/page/user/UserProfilePage.kt
-    initialTab: Int = 0,
-=======
     /** The list shown first. */
     openAt: UserTab,
->>>>>>> 7dcef29572b000046229ba71c068878cfc817222:app/src/main/java/oolong/client/ui/user/UserProfilePage.kt
     onBack: () -> Unit,
     onFollow: () -> Unit,
     onUnfollow: () -> Unit,
@@ -495,12 +466,7 @@ private fun UserProfileContentExpanded(
                     horizontalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
                     val pages = rememberProfilePages(isSelf, listContent)
-<<<<<<< HEAD:app/src/main/java/oolong/client/ui/page/user/UserProfilePage.kt
-                    val startPage = remember(pages, initialTab) { initialTab.coerceIn(0, (pages.size - 1).coerceAtLeast(0)) }
-                    val pagerState = rememberPagerState(initialPage = startPage) { pages.size }
-=======
                     val pagerState = rememberPagerState(initialPage = pages.indexOfFirst { it.tab == openAt }.coerceAtLeast(0)) { pages.size }
->>>>>>> 7dcef29572b000046229ba71c068878cfc817222:app/src/main/java/oolong/client/ui/user/UserProfilePage.kt
 
                     UserProfileHeader(
                         user = user,

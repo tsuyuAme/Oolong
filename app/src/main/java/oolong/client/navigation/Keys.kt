@@ -81,15 +81,7 @@ data class ForumSearchPostKey(val forumName: String, val forumId: Long) : Key
 
 /** User [uid]'s profile, open at [tab]. */
 @Serializable
-<<<<<<< HEAD:app/src/main/java/oolong/client/ui/navigation/Keys.kt
-data class UserProfileKey(
-    val uid: Long,
-    /** 0 = 主题, 1 = 回帖, 2 = 关注的吧 */
-    val initialTab: Int = 0,
-) : Key
-=======
 data class UserProfileKey(val uid: Long, val tab: UserTab = UserTab.Threads) : Key
->>>>>>> 7dcef29572b000046229ba71c068878cfc817222:app/src/main/java/oolong/client/navigation/Keys.kt
 
 /** Whom user [uid] follows, or with [fans] who follows them; [name] heads the page. */
 @Serializable

@@ -45,7 +45,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import dev.chrisbanes.haze.hazeSource
 import dev.chrisbanes.haze.rememberHazeState
 import kotlinx.collections.immutable.ImmutableList
@@ -71,8 +70,6 @@ fun SegmentedControl(
     onSelect: (Int) -> Unit,
     modifier: Modifier = Modifier,
     trackColor: Color = ExtendedTheme.colors.chip,
-    /** Smaller track and padding for tight headers (e.g. thread reply bar). */
-    compact: Boolean = false,
 ) {
     val colors = ExtendedTheme.colors
     // The page's own colour; on the translucent theme, which has none, that of an opaque surface
@@ -80,10 +77,8 @@ fun SegmentedControl(
     // Where the pill is, in options; follows the finger while held
     val position = remember { Animatable(selected.toFloat(), Motion.ProgressThreshold) }
     var holding by remember { mutableStateOf(false) }
-    // Clear stuck hold after parent reloads (e.g. see-lz list refresh)
-    LaunchedEffect(selected) {
-        holding = false
-        position.snapTo(selected.toFloat())
+    LaunchedEffect(selected, holding) {
+        if (!holding) position.animateTo(selected.toFloat(), Motion.snap())
     }
     val held by animateFloatAsState(
         targetValue = if (holding) 1f else 0f,
@@ -122,52 +117,6 @@ fun SegmentedControl(
                         cornerRadius = CornerRadius(height / 2),
                     )
                 }
-<<<<<<< HEAD:app/src/main/java/oolong/client/ui/widgets/compose/SegmentedControl.kt
-                .pointerInput(count, trackSize.width, trackSize.height) {
-                    // Recompute width every gesture — install-time size is often 0/stale
-                    fun optionAt(x: Float): Float {
-                        val w = (size.width - inset * 2) / count
-                        if (w <= 0f) return currentSelected.toFloat()
-                        return ((x - inset) / w - 0.5f).coerceIn(0f, (count - 1).toFloat())
-                    }
-                    try {
-                        awaitEachGesture {
-                            val down = awaitFirstDown(requireUnconsumed = false)
-                            holding = true
-                            val downOpt = optionAt(down.position.x).roundToInt()
-                            scope.launch { position.snapTo(downOpt.toFloat()) }
-                            var dragging = false
-                            var last = downOpt
-                            try {
-                                while (true) {
-                                    val event = awaitPointerEvent()
-                                    val change = event.changes.firstOrNull { it.id == down.id } ?: break
-                                    if (!change.pressed) {
-                                        val target = if (dragging) {
-                                            position.value.roundToInt()
-                                        } else {
-                                            optionAt(change.position.x).roundToInt()
-                                        }
-                                        if (target != currentSelected) currentOnSelect(target)
-                                        scope.launch { position.animateTo(target.toFloat(), Motion.snap()) }
-                                        return@awaitEachGesture
-                                    }
-                                    if (change.isConsumed) break
-                                    val moved = change.position - down.position
-                                    if (!dragging && (abs(moved.x) > touchSlop || abs(moved.y) > touchSlop)) {
-                                        if (abs(moved.y) > abs(moved.x)) break
-                                        dragging = true
-                                    }
-                                    if (dragging) {
-                                        change.consume()
-                                        val at = optionAt(change.position.x)
-                                        scope.launch { position.snapTo(at) }
-                                        if (at.roundToInt() != last) {
-                                            last = at.roundToInt()
-                                            haptics.performHapticFeedback(HapticFeedbackType.SegmentTick)
-                                        }
-                                    }
-=======
                 .pointerInput(count) {
                     val width = (size.width - inset * 2) / count
                     fun optionAt(x: Float) = ((x - inset) / width - 0.5f).coerceIn(0f, (count - 1).toFloat())
@@ -210,13 +159,10 @@ fun SegmentedControl(
                                 if (at.roundToInt() != last) {
                                     last = at.roundToInt()
                                     haptics.performHapticFeedback(HapticFeedbackType.SegmentTick)
->>>>>>> 7dcef29572b000046229ba71c068878cfc817222:app/src/main/java/oolong/client/ui/designsystem/SegmentedControl.kt
                                 }
-                            } finally {
-                                holding = false
                             }
                         }
-                    } finally {
+                        // Taken by a scroll, or let go elsewhere: the pill goes back
                         holding = false
                     }
                 }
@@ -225,13 +171,11 @@ fun SegmentedControl(
             options.forEachIndexed { index, option ->
                 val chosen = index == selected
                 val shown = index == highlighted
-                val minH = if (compact) 26.dp else 32.dp
-                val padH = if (compact) 6.dp else 8.dp
                 Box(
                     contentAlignment = Alignment.Center,
                     modifier = Modifier
                         .weight(1f)
-                        .heightIn(min = minH)
+                        .heightIn(min = 32.dp)
                         .semantics(mergeDescendants = true) {
                             role = Role.Tab
                             this.selected = chosen
@@ -240,12 +184,11 @@ fun SegmentedControl(
                                 true
                             }
                         }
-                        .padding(horizontal = padH),
+                        .padding(horizontal = 8.dp),
                 ) {
                     Text(
                         text = option,
                         style = TextStyles.label,
-                        fontSize = if (compact) 12.sp else TextStyles.label.fontSize,
                         fontWeight = if (shown) FontWeight.SemiBold else FontWeight.Normal,
                         color = if (shown) colors.text else colors.textSecondary,
                         maxLines = 1,
