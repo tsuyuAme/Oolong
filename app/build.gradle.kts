@@ -123,7 +123,6 @@ android {
             )
             isDebuggable = false
             isJniDebuggable = false
-            multiDexEnabled = true
         }
     }
     compileOptions {
@@ -220,6 +219,10 @@ composeCompiler {
 
 room {
     schemaDirectory("$projectDir/schemas")
+}
+
+baselineProfile {
+    dexLayoutOptimization = true
 }
 
 dependencies {

@@ -53,11 +53,13 @@ import oolong.client.ui.components.AuthorName
 import oolong.client.ui.components.ErrorScreen
 import oolong.client.ui.components.FeedCard
 import oolong.client.ui.components.KeepTopThroughRefresh
+import oolong.client.ui.components.ListInLayout
 import oolong.client.ui.components.LoadMoreEffect
 import oolong.client.ui.components.MetaText
 import oolong.client.ui.components.PbContentText
-import oolong.client.ui.components.ThreadAgreeBtn
 import oolong.client.ui.components.UserHeader
+import oolong.client.ui.components.feedContentType
+import oolong.client.ui.components.listInLayout
 import oolong.client.ui.components.loadMoreFooter
 import oolong.client.ui.components.relativeTime
 import oolong.client.ui.components.rememberTextLinkActions
@@ -81,6 +83,7 @@ import oolong.client.ui.designsystem.states.DefaultEmptyScreen
 import oolong.client.ui.designsystem.states.DefaultLoadingScreen
 import oolong.client.ui.designsystem.states.StateScreen
 import oolong.client.ui.designsystem.theme.ExtendedTheme
+import oolong.client.ui.thread.PostAgreeBtn
 import oolong.client.util.StringUtil
 import oolong.core.designsystem.theme.Corners
 import oolong.core.designsystem.theme.PressFeedback
@@ -200,7 +203,11 @@ fun LikesScreen(
                         onRefresh = { onRefresh(tab) },
                         onLoadMore = { onLoadMore(tab) },
                     ) { threads ->
-                        itemsIndexed(items = threads, key = { _, thread -> thread.id }) { index, thread ->
+                        itemsIndexed(
+                            items = threads,
+                            key = { _, thread -> thread.id },
+                            contentType = { _, thread -> thread.feedContentType() },
+                        ) { index, thread ->
                             Container {
                                 Column {
                                     FeedCard(
@@ -258,7 +265,8 @@ private fun <T> LikesList(
     val error = (list.refresh as? LoadStatus.Error)?.error
     val lazyListState = rememberLazyListState()
     LoadMoreEffect(lazyListState, enabled = list.hasMore && list.append == LoadStatus.Idle, onLoadMore = onLoadMore)
-    KeepTopThroughRefresh(lazyListState, refreshing)
+    val listInLayout = remember { ListInLayout() }
+    KeepTopThroughRefresh(lazyListState, refreshing, listInLayout)
     StateScreen(
         isEmpty = list.items.isEmpty(),
         isError = error != null,
@@ -276,7 +284,7 @@ private fun <T> LikesList(
             indicatorTop = contentPadding.calculateTopPadding(),
             endPull = if (list.hasMore) EndPull.None else EndPull.Tease,
         ) {
-            MyLazyColumn(state = lazyListState, contentPadding = contentPadding) {
+            MyLazyColumn(state = lazyListState, contentPadding = contentPadding, modifier = Modifier.listInLayout(listInLayout)) {
                 items(list.items)
                 loadMoreFooter(list.append, list.hasMore, onLoadMore)
             }
@@ -319,10 +327,13 @@ private fun LikedReplyItem(
                 )
             },
         ) {
-            // Its count ends at the item's edge, as a card's does
-            Box(modifier = Modifier.offset(x = AgreeEdgeOffset)) {
-                ThreadAgreeBtn(hasAgree = reply.agree.agreed, agreeNum = reply.agree.count.toInt(), onClick = onAgree)
-            }
+            // The button pads its icon; shift it so the heart ends at the item's edge
+            PostAgreeBtn(
+                hasAgreed = reply.agree.agreed,
+                agreeNum = reply.agree.count,
+                onClick = onAgree,
+                modifier = Modifier.offset(x = AgreeEdgeOffset),
+            )
         }
         PbContentText(
             text = rememberReplyText(reply.content),

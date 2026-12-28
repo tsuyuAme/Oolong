@@ -9,6 +9,7 @@ import androidx.compose.runtime.Immutable
 import androidx.core.content.edit
 import oolong.client.BuildConfig
 import java.io.File
+import java.io.IOException
 import java.io.PrintWriter
 import java.io.StringWriter
 import java.text.SimpleDateFormat
@@ -48,7 +49,21 @@ object CrashLogs {
     /** Keeps [error], thrown on [thread] and not caught, as a crash at [time]. */
     internal fun record(context: Context, thread: Thread, error: Throwable, time: Long = System.currentTimeMillis()) {
         val trace = StringWriter().also { error.printStackTrace(PrintWriter(it)) }.toString()
-        write(context, Kind.Crash, time, "Thread: ${thread.name}", trace + StuckLayout.describe(error).orEmpty())
+        val notes = if (isComposeAftermath(error)) {
+            StuckLayout.describe(error).orEmpty() + MeasureFailures.describe(ComposeLog.read()).orEmpty()
+        } else {
+            ""
+        }
+        write(context, Kind.Crash, time, "Thread: ${thread.name}", trace + notes)
+    }
+
+    /**
+     * Whether [error] is one Compose throws on what an earlier exception left half done: a node
+     * left mid-measure, or a composition never applied. That exception is what went wrong.
+     */
+    private fun isComposeAftermath(error: Throwable) = generateSequence(error) { it.cause }.any {
+        val message = it.message.orEmpty()
+        "not idle" in message || "pending composition has not been applied" in message
     }
 
     /** Takes in how the process last ended, when that was a freeze or a native crash. */
@@ -83,7 +98,12 @@ object CrashLogs {
     /** The records kept, newest first. */
     fun list(context: Context): List<Entry> = files(context).mapNotNull { file ->
         val (time, kind) = parseName(file.name) ?: return@mapNotNull null
-        val title = file.useLines { lines -> lines.dropWhile { it.isNotBlank() }.firstOrNull { it.isNotBlank() } }.orEmpty()
+        // A record can go between listing and reading it: new ones written at start prune the oldest
+        val title = try {
+            file.useLines { lines -> lines.dropWhile { it.isNotBlank() }.firstOrNull { it.isNotBlank() } }.orEmpty()
+        } catch (_: IOException) {
+            return@mapNotNull null
+        }
         Entry(file.name, time, kind, title.trim())
     }
 

@@ -35,12 +35,18 @@ object CrashReports {
     fun isSent(context: Context, entry: CrashLogs.Entry): Boolean =
         entry.id in preferences(context).getStringSet(Sent, emptySet()).orEmpty()
 
-    /** Sends [entry] now, or keeps it to be tried again at the next start; true once it is sent. Blocking. */
-    fun send(context: Context, entry: CrashLogs.Entry): Boolean {
+    /**
+     * Sends [entry] now, or keeps it to be tried again at the next start; true once it is sent. Blocking.
+     * One send at a time, and the outcome written before the next starts, so that a send from the
+     * crash notice and the retries at start don't both send a record, nor undo each other's marks.
+     */
+    fun send(context: Context, entry: CrashLogs.Entry): Boolean = synchronized(this) {
         if (isSent(context, entry)) return true
         val report = CrashLogs.read(context, entry.id)?.let { parse(it, entry.kind) } ?: return false
-        val sent = post(report.put("install", installId(context)))
-        preferences(context).edit {
+        // The time tells the Worker a record sent again, as when the answer to a send never came
+        val sent = post(report.put("install", installId(context)).put("time", entry.time))
+        // Written out now: the process may be gone before a later write
+        preferences(context).edit(commit = true) {
             val waiting = preferences(context).getStringSet(Waiting, emptySet()).orEmpty()
             if (sent) {
                 putStringSet(Waiting, waiting - entry.id)
@@ -54,12 +60,15 @@ object CrashReports {
 
     /** Tries again the records whose sending failed, dropping those older than a week. Blocking. */
     fun sendWaiting(context: Context) {
-        val waiting = preferences(context).getStringSet(Waiting, emptySet()).orEmpty()
-        if (waiting.isEmpty()) return
+        if (preferences(context).getStringSet(Waiting, emptySet()).isNullOrEmpty()) return
         val since = System.currentTimeMillis() - Week
-        val entries = CrashLogs.list(context).filter { it.id in waiting }
-        preferences(context).edit { putStringSet(Waiting, entries.filter { it.time >= since }.map { it.id }.toSet()) }
-        entries.filter { it.time >= since }.forEach { send(context, it) }
+        val entries = synchronized(this) {
+            val waiting = preferences(context).getStringSet(Waiting, emptySet()).orEmpty()
+            val entries = CrashLogs.list(context).filter { it.id in waiting && it.time >= since }
+            preferences(context).edit(commit = true) { putStringSet(Waiting, entries.map { it.id }.toSet()) }
+            entries
+        }
+        entries.forEach { send(context, it) }
     }
 
     /**
