@@ -35,6 +35,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
@@ -85,6 +86,18 @@ fun PersonalizedPage(
     LaunchedEffect(Unit) { viewModel.open() }
     OnTabReselected("personalized") { viewModel.refresh() }
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val lazyListState = rememberLazyListState(
+        initialFirstVisibleItemIndex = viewModel.scrollIndex,
+        initialFirstVisibleItemScrollOffset = viewModel.scrollOffset,
+    )
+    LaunchedEffect(lazyListState) {
+        snapshotFlow {
+            lazyListState.firstVisibleItemIndex to lazyListState.firstVisibleItemScrollOffset
+        }.collect { (index, offset) ->
+            viewModel.scrollIndex = index
+            viewModel.scrollOffset = offset
+        }
+    }
     PersonalizedScreen(
         state = state,
         events = rememberFeedThreadEvents(onAgree = viewModel::agree),
@@ -94,6 +107,7 @@ fun PersonalizedPage(
         onDislike = viewModel::dislike,
         onUndoDislike = viewModel::undoDislike,
         contentPadding = contentPadding,
+        listState = lazyListState,
     )
 }
 
@@ -112,6 +126,7 @@ fun PersonalizedScreen(
     onUndoDislike: (threadId: Long) -> Unit = {},
     onRefreshShown: (id: Int) -> Unit = {},
     contentPadding: PaddingValues = PaddingValues(0.dp),
+    listState: LazyListState = rememberLazyListState(),
 ) {
     val list = state.list
     val refreshing = list.refresh == LoadStatus.Loading
@@ -135,14 +150,12 @@ fun PersonalizedScreen(
     ) {
         // Kept with the list, not past it: a list state left behind by its list still holds the
         // items it prefetched, and scrolling it then reaches for a layout that is gone
-        val lazyListState = rememberLazyListState()
+        val lazyListState = listState
         val listInLayout = remember { ListInLayout() }
         // Read here, so that the list coming back into the layout composes this again, and read
         // again in the effect, which runs after the changes that may have just taken the list out
         listInLayout.value
-        // The new threads arrive in front of the one in view, which the list would otherwise keep
-        // in place; they come into view in the frame they arrive instead, or once the list is
-        // back in the layout: the page can be set aside under another while a refresh lands
+        // After a replace-style refresh, jump to the top once
         SideEffect {
             if (listInLayout.value && lastRefresh != null && !lastRefresh.failed && lastRefresh.id != scrolledFor) {
                 scrolledFor = lastRefresh.id
