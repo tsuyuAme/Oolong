@@ -147,9 +147,16 @@ object StringUtil {
         if (portrait.isNullOrEmpty()) {
             return ""
         }
-        return if (portrait.startsWith("http://") || portrait.startsWith("https://")) {
-            portrait
-        } else "http://tb.himg.baidu.com/sys/portrait/item/$portrait"
+        return when {
+            // The plain-HTTP host serves no HTTPS (its certificate names another domain), so
+            // avatars go to the HTTPS one the web client uses instead: some networks block
+            // cleartext image requests while the HTTPS APIs pass, leaving avatars alone blank
+            portrait.startsWith("http://tb.himg.baidu.com/") ->
+                portrait.replace("http://tb.himg.baidu.com/", "https://himg.bdimg.com/")
+            portrait.startsWith("https://") -> portrait
+            portrait.startsWith("http://") -> portrait
+            else -> "https://himg.bdimg.com/sys/portrait/item/$portrait"
+        }
     }
 
     @JvmStatic
@@ -157,9 +164,13 @@ object StringUtil {
         if (portrait.isNullOrEmpty()) {
             return ""
         }
-        return if (portrait.startsWith("http://") || portrait.startsWith("https://")) {
-            portrait
-        } else "http://tb.himg.baidu.com/sys/portraith/item/$portrait"
+        return when {
+            portrait.startsWith("http://tb.himg.baidu.com/") ->
+                portrait.replace("http://tb.himg.baidu.com/", "https://himg.bdimg.com/")
+            portrait.startsWith("https://") -> portrait
+            portrait.startsWith("http://") -> portrait
+            else -> "https://himg.bdimg.com/sys/portraith/item/$portrait"
+        }
     }
 
     fun String.getShortNumString(): String {

@@ -214,7 +214,7 @@ object EmoticonManager {
         kept.exists().also { if (it) downloadedFiles[realId] = kept }
     }
 
-    private fun emoticonUrl(id: String) = "http://static.tieba.baidu.com/tb/editor/images/client/$id.png"
+    private fun emoticonUrl(id: String) = "https://tb2.bdstatic.com/tb/editor/images/client/$id.png"
 
     fun getAllEmoticon(): List<Emoticon> {
         return emoticonIds.map { id ->
